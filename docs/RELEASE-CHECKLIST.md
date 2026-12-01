@@ -1,28 +1,28 @@
 # Before going public
 
-What to do before Token Maker goes public, from a review on 27 October 2026. When this review ran, `npm run typecheck`, `npm run lint`, `npm test` (1,920 tests) and `npm run build` all passed. The end-to-end tests (`npm run e2e`) were not run.
+What to do before Token Maker goes public, from a review on 27 October 2026, with what has been done since (last updated 1 December 2026). When this review ran, `npm run typecheck`, `npm run lint`, `npm test` (1,920 tests) and `npm run build` all passed. The end-to-end tests (`npm run e2e`) were not run.
 
 ## 1. Art, credits and licences
 
-- [ ] Replace the AI-made art: see [`AI-ART-REPLACEMENT.md`](AI-ART-REPLACEMENT.md) and the replacement pack.
-- [ ] Afterwards, run `npm run tm:help-images` to redraw the help pictures. Also update the tests that compare pictures pixel for pixel (`libraryFiles.test.ts`, the frame and preset tests…).
+- [ ] Replace the AI-made art: see [`AI-ART-REPLACEMENT.md`](AI-ART-REPLACEMENT.md), which lists what is done and what is left.
+- [ ] Afterwards, update the tests that compare pictures pixel for pixel (`libraryFiles.test.ts`, the frame and preset tests…), and retake the README pictures (`npm run readme-images`). The help pictures (and `tm:help-images`) were removed with the help tips on 4 November 2026.
 - [x] Bring `ASSETS-CREDITS.md` up to date (done 1 November 2026: paths fixed, 32 photo textures listed one per row, Frame Maker's credits merged in). Still to do when art is replaced:
   - Remove the rows for art you replaced and add your own ("by GroudonMcL").
   - The "25 code-drawn frames" row says "Owner's own code". If the AI wrote that code, say so, or drop the row once the frames are replaced.
 - [x] The **game-icons.net** ornaments were removed (1 November 2026); saved designs that used one get a drawn ornament instead.
 - [x] The link to the old Frame-Maker repository's credits went with the game-icons.net row.
-- [x] Choose a licence for the code: MIT (`LICENSE`). There is no `LICENSE` file, so the code is "all rights reserved" by default. That is fine if you mean it. If the repository is public and you want others to reuse the code, add an open licence (MIT, for example).
+- [x] Choose a licence for the code: MIT (`LICENSE`).
 - [ ] Trademarks: "D&D" appears in the page descriptions. Mentioning it as a description ("for D&D and other tabletop RPGs") is normally fine. Don't use Wizards of the Coast's logos, and don't name the product after D&D.
 
 ## 2. Legal pages and contact
 
-- [x] Add a **contact address** (u/CrystalFrogMaps on Reddit, at the bottom of the Privacy page and in the README) (email, GitHub Issues or Discord). People will want to report bugs, ask privacy questions and send copyright takedown requests.
+- [x] Add a **contact address**: u/CrystalFrogMaps on Reddit, at the bottom of the Privacy page and in the README, plus GitHub Issues. People will want to report bugs, ask privacy questions and send copyright takedown requests.
 - [x] Add short **Terms of use** (Privacy page: rights to pictures, no warranty). Not added yet:
   - Tokens are for personal use.
   - You will remove content if asked. Nothing is stored on the server, so this applies only to what the proxy fetches.
-- [x] Privacy page: it said the site is "hosted on Cloudflare Pages"; it now says Cloudflare Worker. The README now deploys as a Cloudflare **Worker**, so correct the wording if that's how you deploy.
+- [x] Privacy page: it said the site is "hosted on Cloudflare Pages"; it now says Cloudflare Worker, matching how [`DEVELOPING.md`](DEVELOPING.md#deploying) deploys it.
 - [ ] No cookies and no analytics means no cookie banner is needed under UK GDPR/PECR. Adding analytics or switching on adverts (`VITE_FEATURE_ADS`) changes that: you would need to update the Privacy page and probably add a consent banner.
-- [x] Web imports: the Pinterest-specific code was removed; a Pinterest link is now handled like any other page. Before: Pinterest's terms forbid scraping. Weigh that risk, and consider removing the Pinterest-specific code or keeping it to single pin links.
+- [x] Web imports: the Pinterest-specific code was removed (Pinterest's terms forbid scraping); a Pinterest link is now handled like any other page.
 
 ## 3. Security and abuse
 
@@ -32,7 +32,7 @@ What to do before Token Maker goes public, from a review on 27 October 2026. Whe
 - [x] The page scanner can no longer be made to run for seconds by broken HTML (8 November 2026): it was regular expressions that slowed down with the square of the page size (60 KB took 6 s); it is now a single pass.
 - [ ] The proxy already blocks fetches to private addresses, size-limits responses and checks file types (`server/safeFetch.ts`, `ipRanges.ts`, `sniff.ts`). Leave that as it is.
 - [x] Full **Content-Security-Policy**, **HSTS** and **COOP** (9 November 2026): in `public/_headers`, and added by the Worker and the Pages Function to the Token Maker pages they serve themselves. What the policy allows, and why, is in `server/securityHeaders.ts`; a test keeps `_headers` the same and checks the policy allows each page's inline theme script by its hash. Tested on the built site under `wrangler dev`: no violations on any page, and the AI cut-out downloads the model and runs. **If you add adverts, analytics or another outside script, add its hosts to the policy** or it will be blocked.
-- [x] `npm audit`: upgraded to 4.3.1. Re-test the AI cut-out in a browser. Before: 4 high-severity advisories, all in `@huggingface/transformers`' Node-only dependencies (`sharp`, `onnxruntime-node`, `adm-zip`). None of them reach the browser bundle. Moving from 4.2.0 (pinned) to 4.3.1 clears them. Re-test the AI cut-out after the upgrade.
+- [x] `npm audit`: `@huggingface/transformers` upgraded from 4.2.0 to 4.3.1, which cleared 4 high-severity advisories in its Node-only dependencies (`sharp`, `onnxruntime-node`, `adm-zip`; none reached the browser bundle). Re-test the AI cut-out in a browser after the upgrade.
 
 ## 4. Performance
 
@@ -43,7 +43,7 @@ What to do before Token Maker goes public, from a review on 27 October 2026. Whe
 
 ## 5. Deploying
 
-- [ ] Choose a **name and a domain**, then add the domain in Cloudflare (Workers → Settings → Domains & Routes).
+- [x] Choose a **name and a domain**: Token Maker, at `tokenmaker.uk`. Add the domain in Cloudflare (Workers → Settings → Domains & Routes; see [`DEVELOPING.md`](DEVELOPING.md#deploying)).
 - [ ] Merge to `main` and check:
   - `https://<domain>/api/health` shows `{"ok":true}`
   - `/`, `/token-maker/`, `/token-maker/about`, `/token-maker/privacy` and `/frame-maker/` all open
@@ -67,5 +67,5 @@ What to do before Token Maker goes public, from a review on 27 October 2026. Whe
 ## 7. Launch and after
 
 - [ ] Write a short changelog or version number, so people can report which version they're using.
-- [ ] Set up a place for feedback (GitHub Issues, Discord or a subreddit post).
+- [x] Set up a place for feedback: u/CrystalFrogMaps on Reddit and GitHub Issues, both in the README.
 - [ ] Back up the repository, and turn on branch protection for `main` so a bad push doesn't deploy straight away.

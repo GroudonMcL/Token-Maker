@@ -2,7 +2,7 @@
 // counted in memory. Each Cloudflare location (and each copy of the
 // function) keeps its own count, so this stops runaway use rather than
 // being exact. A Cloudflare rate-limiting rule can be added on top in the
-// dashboard (see README).
+// dashboard (see docs/DEVELOPING.md).
 
 export class RateLimiter {
   private readonly hits = new Map<string, { start: number; count: number }>();
