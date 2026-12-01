@@ -9,7 +9,7 @@ Make tokens for D&D and other tabletop RPGs, and design the frames that go round
 
 Everything runs in your browser, on your own device: no sign-up, no accounts, no analytics, no cookies. Your work is saved in the browser as you go.
 
-![A finished token in Token Maker: the True Goblin in a sapphire and gold laurel frame, with a crown and its name round the ring](docs/images/tm-4-label.jpg)
+![A finished token in Token Maker: the True Goblin in the Stamped frame, wearing a gold crown, with its name round the ring](docs/images/tm-4-label.jpg)
 
 ## Making a token
 
@@ -41,7 +41,7 @@ Open **Frame** and click **Change frame** to browse more than 300 frames by cate
 - **Effects**: glows, fire, frost, poison, mist and smoke, blood, cobwebs and more, for conditions or atmosphere.
 - **Decor**: gems, crowns, horns, wings, laurels, ornaments and corner pieces to place on the frame. Drag a decoration to move it, and use its handles to turn or resize it.
 
-![The Decor tab, with a gold crown added to the top of the frame](docs/images/tm-3-decorations.jpg)
+![The Decor tab, with a gold crown placed on the goblin's head and its size, rotation and position settings](docs/images/tm-3-decorations.jpg)
 
 - **Label**: the token's name round the ring, or on a banner, plaque, pill or box, in one of 18 fantasy fonts (or upload your own).
 
