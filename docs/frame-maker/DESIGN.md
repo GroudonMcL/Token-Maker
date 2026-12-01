@@ -1,6 +1,6 @@
 # Frame Maker — Design Document
 
-> **Purpose of this file:** the single source of truth for Frame Maker. Anyone (person or AI) building it reads this whole file first, follows it, and updates it when a decision changes. Read `docs/TOKEN-MAKER-CONTEXT.md` for how the existing Token Maker frames work, and `docs/PROJECT-STARTER.md` for the owner's original brief.
+> **Purpose of this file:** the single source of truth for Frame Maker. Anyone (person or AI) building it reads this whole file first, follows it, and updates it when a decision changes. Read `docs/token-maker/DESIGN.md` for how Token Maker and its frames work. Frame Maker's code is in `src/frame-maker/`: short paths below such as `project/…`, `render/…`, `state/…`, `io/…` and `ui/…` are inside it, and Frame Maker's npm scripts start with `fm:`.
 
 ---
 
@@ -12,7 +12,7 @@ Behind the visual editing, a design is **structured data** (a `FrameProject`), n
 
 **Goals**
 
-- Start from any of Token Maker's 27 frames, or from scratch.
+- Start from any of Token Maker's frames (its 26 code-drawn frames, Cleric having been removed in the frame review, and its ready-made designs), or from scratch.
 - Build designs from layers that adapt to every token shape and thickness.
 - Save, reopen and share designs as files; export pictures.
 - Later: turn Token Maker's frames into fully editable layers, and use Frame Maker designs inside Token Maker.
@@ -23,8 +23,8 @@ Behind the visual editing, a design is **structured data** (a `FrameProject`), n
 
 | Question | Decision |
 |---|---|
-| Where does it live? | Its own repository, **GroudonMcL/Frame-Studio**. |
-| How is Token Maker's drawing code reused? | **Copied** into `src/engine/legacy/`, byte for byte, with a manifest of hashes, a check script and a test (§3). |
+| Where does it live? | Its own repository, **GroudonMcL/Frame-Studio**. *(Superseded: since late October 2026 it is part of the token-maker repository and site, in `src/frame-maker/`; Frame Studio was renamed Frame Maker in November 2026.)* |
+| How is Token Maker's drawing code reused? | **Copied** into `src/frame-maker/engine/legacy/`, byte for byte, with a manifest of hashes, a check script and a test (§3). |
 | How does a design relate to the token's shape? | **Adapts to the shape**: layers are placed relative to the frame band, so one design works on circle, rounded, square and both hexagons at any thickness (§4.2). |
 | What does it produce first? | Project files (`.framemaker.json`) and PNG pictures. Using designs inside Token Maker is a later phase. |
 | How is work delivered? | A pull request per phase. |
@@ -33,29 +33,28 @@ Behind the visual editing, a design is **structured data** (a `FrameProject`), n
 | Free shapes and paths: tied to the band or placed freely? *(after Phase 1)* | **Adaptable by default**: placed at a point round the band (angle + across), so they still fit every shape and thickness. Placing freely stays available as an option. Built in Phase 2 (§4.4). |
 | Procedural textures? *(Phase 3 prompt)* | Nine **texture layers** re-implementing Token Maker's textures, each identical to the original at its default settings; a colour-round-the-ring paint; per-layer caching. Built in Phase 3 (§4.6, §5.3). |
 | Phase 5: layer library, sharing with Token Maker, phones *(Phase 5 prompt)* | A **personal layer library** in IndexedDB with library files; **copy and paste** through the system clipboard and a shared copy for other tabs; a **phone layout** (canvas over a bottom sheet, 44 px targets) with keyboard access and axe checks; **Token Maker gets Frame Maker's reader and renderer by copy with a manifest** (the engine's own pattern, in the other direction), one renderer in both apps (§10). Built in Phase 5, in both repositories. |
-| From editor to procedural studio *(the owner's brief after Phase 5, "Expanding Frame Maker")* | Borders should emerge from combining reusable systems (materials, geometry, lighting, surface detail, effects), easy to use, starting with what helps D&D tokens most. The plan and its order are in `docs/ROADMAP.md`. Phase 6 builds **surfaces and effects**: a 2.5D bevel lit by the stage's light, shadows, glows, material colours, wear, faceted shapes, more blend modes and a library of styles made from them (§5.4, §5.5, §6.4). |
+| From editor to procedural studio *(the owner's brief after Phase 5, "Expanding Frame Maker")* | Borders should emerge from combining reusable systems (materials, geometry, lighting, surface detail, effects), easy to use, starting with what helps D&D tokens most. The plan and its order are in §8. Phase 6 builds **surfaces and effects**: a 2.5D bevel lit by the stage's light, shadows, glows, material colours, wear, faceted shapes, more blend modes and a library of styles made from them (§5.4, §5.5, §6.4). |
 | Converting Token Maker frames? *(Phase 4 prompt)* | A **converter per frame** writes its parts as editable layers with Token Maker's own numbers; each conversion is measured against the original and held to a limit. 18 frames (17 drawing styles) are converted; the originals all stay available. Where a conversion can't be exact, "looks the same" is enough (the owner's answer before Phase 5, §9). Built in Phase 4. |
 
 ## 3. Tech stack
 
-Same as Token Maker, so code and habits carry over: TypeScript, React 19 + Vite, Canvas 2D, Zustand (with token-maker's `history.ts` for undo), `idb-keyval` for autosave and the layer library, Vitest (+ `@napi-rs/canvas` for pixel tests), Playwright, ESLint. Same visual identity ("Lamplit Workbench", `src/styles/tokens.css` copied from Token Maker). No new dependencies beyond Token Maker's, except `@axe-core/playwright` (a test-only tool, added in Phase 5 for the accessibility checks the brief asks for).
+Same as Token Maker, so code and habits carry over: TypeScript, React 19 + Vite, Canvas 2D, Zustand (with token-maker's `history.ts` for undo), `idb-keyval` for autosave and the layer library, Vitest (+ `@napi-rs/canvas` for pixel tests), Playwright, ESLint. Same visual identity ("Lamplit Workbench", `src/frame-maker/styles/tokens.css` copied from Token Maker); the site's colour themes (`src/shell/palettes.css`) apply to both apps. No new dependencies beyond Token Maker's, except `@axe-core/playwright` (a test-only tool, added in Phase 5 for the accessibility checks the brief asks for).
 
-**The engine copy.** `src/engine/legacy/` holds unchanged copies of token-maker's `src/render/{catalog,color,frameKit,frames,finishes,shapes,sampleArt}.ts` (plus a 9-line `render.ts` stand-in for one type). `SOURCE.json` records the token-maker commit and each file's SHA-256.
+**The engine copy.** `src/frame-maker/engine/legacy/` holds unchanged copies of Token Maker's `src/token-maker/render/{catalog,color,frameKit,frames,finishes,shapes,sampleArt}.ts`, in this same repository (plus a 9-line `render.ts` stand-in for one type). `SOURCE.json` records each file's SHA-256 (its `repo` and `commit` fields are from before the two apps were combined).
 
-- Never edit those files here. Change Token Maker, then `npm run engine:sync -- ../token-maker` (copies changed files, records the new commit and hashes) and run the tests.
-- `npm run engine:check -- ../token-maker` reports differences without copying.
-- `src/engine/legacy/engine.test.ts` fails if a copied file was edited here.
+- Never edit those files in Frame Maker. Change Token Maker's file in `src/token-maker/render/`, copy it into `src/frame-maker/engine/legacy/`, update its hash in `SOURCE.json`, and run the tests. *(When the apps were separate repositories this was `npm run engine:sync -- ../token-maker` and `engine:check`; those scripts no longer exist.)*
+- `src/frame-maker/engine/legacy/engine.test.ts` fails if a copied file no longer matches its hash.
 
 ## 4. The project format
 
 ### 4.1 FrameProject (schema version 13)
 
-Defined in `src/project/types.ts`; defaults in `src/project/defaults.ts`; reading and checking in `src/project/migrate.ts`; finding layers anywhere in the tree in `src/project/tree.ts`.
+Defined in `src/frame-maker/project/types.ts`; defaults in `src/frame-maker/project/defaults.ts`; reading and checking in `src/frame-maker/project/migrate.ts`; finding layers anywhere in the tree in `src/frame-maker/project/tree.ts`.
 
 ```ts
 interface FrameProject {
   format: 'frame-studio-project';
-  schemaVersion: 11;
+  schemaVersion: 13;
   name: string;
   stage: { shape; thickness; outerSpacing; showArt; backingColor;     // how it's previewed, not the look
            light;                                                     // where the light comes from (§5.1)
@@ -79,16 +78,18 @@ type Layer =
       raised; glow | null; accentEvery; accentScale; accentColor | null; seed;
       altColors; altSizes; skipAroundAccent; alternateSides;          // patterns (Phase 2)
       shaded; show;                                                    // flat colour, on/off pattern (Phase 4)
-      follow; orient; scaleEnd; jitterSize; jitterAngle; skipChance;  // along a path, variation (Phase 7)
+      follow; orient; scaleEnd; jitterSize; jitterAngle; skipChance;  // along a path, variation (Phase 7); orient 'edge' (version 12)
       gemCut; gemTable; gemCrown; gemFacets; gemSparkle;              // gem cuts (Phase 7)
       setting; settingColor; settingEffects;                           // a metal setting with its own effects (Phase 7)
-      detail | null; multipleOf; wander; fillPaint | null; paintEach } // second colour, even counts, wandering, paint fills (version 10)
+      detail | null; multipleOf; wander; fillPaint | null; paintEach;  // second colour, even counts, wandering, paint fills (version 10)
+      picture; pictureTint }                                           // element 'picture': a library picture (version 13)
   | { type: 'texture'; kind; from; to; color; color2 | null;           // a procedural surface (§4.6, Phase 3)
       amount; scale; strength; where; seed }
   | { type: 'shape'; ...Placement; ...PlacedStyle;                     // one circle / rectangle / polygon / star
       shape; sides; innerRatio; corner;                               // shape 'ornament' (version 10):
       element; detail | null;                                          // …any repeat element, with its second colour
-      seed }                                                           // the burst's and blob's outline (version 11)
+      seed;                                                            // the burst's and blob's outline (version 11)
+      picture; pictureTint }                                           // an ornament of element 'picture' (version 13)
   | { type: 'path'; ...Placement; ...PlacedStyle; points; closed;     // a drawn shape (§4.5)
       stroke; taperStart; taperEnd }                                   // drawn as a tapered filled stroke (Phase 9)
   | { type: 'text'; text; font; size; spacing; at; along; align;      // words or runes on the band or a path (§4.10, Phase 7)
@@ -133,7 +134,7 @@ type Paint =
   | { kind: 'linear'; angle; stops; followLight }   // across the token; optionally turning with the light (Phase 4)
   | { kind: 'acrossBand'; stops }                   // outer edge → inner edge
   | { kind: 'ring'; stops: { angle; color }[]; followLight }  // colours round the ring (Phase 3)
-  | { kind: 'picture'; picture; scale; angle; bend; tint | null; lighting }  // a photo texture (§4.11, version 10)
+  | { kind: 'picture'; picture; scale; angle; bend; tint | null; lighting }  // a photo texture (§4.11, version 10) or a Textures library picture (version 13)
 // Gradient stops (linear, acrossBand): { at; color; opacity }  — opacity added in Phase 4
 ```
 
@@ -142,7 +143,7 @@ Phase 4 added only what the converted frames needed, each useful on its own and 
 - `lit.highlight`: the colour the lit side goes towards (Paladin's white, Gilded's pale gold, Arcane's grey…), passed to the engine's `litTables`.
 - Gradient stop `opacity`: see-through colours (Token Maker's lit outer rim fades from 90 % to nothing).
 - `linear.followLight`: the gradient's angle is for a light at the top left and turns with `stage.light`, so a converted frame's lit rim follows the light dial.
-- Repeat `shaded` (off = one flat colour, as Harlequin's diamonds and Cleric's rays) and `show`, an on/off pattern of which elements are drawn (`[true, false]` = every other one). Two repeats with opposite patterns alternate any style, not only colours: Harlequin's light and dark diamonds have different opacities; pairs alternate with `[true, true, false, false]`. Elements left out keep their number, so alternate colours, sizes and rune patterns don't shift.
+- Repeat `shaded` (off = one flat colour, as Harlequin's diamonds and the removed Cleric frame's rays) and `show`, an on/off pattern of which elements are drawn (`[true, false]` = every other one). Two repeats with opposite patterns alternate any style, not only colours: Harlequin's light and dark diamonds have different opacities; pairs alternate with `[true, true, false, false]`. Elements left out keep their number, so alternate colours, sizes and rune patterns don't shift.
 
 The **ring paint** blends between colour stops at angles round the token (0° right, 90° below), one colour per degree, drawn as thin wedges like the lit paint (`ringTable`, `angularFill` in `render/paint.ts`). It is how Stamped's hand-sampled colour tables can be expressed. With `followLight` (the default) the colours are for a light at the top left and turn with `stage.light`. On lines, the line is stroked on its own canvas and recoloured (`recolourRound`).
 
@@ -167,7 +168,7 @@ Phase 8 added the generators (§5.7: growth, fracture, cells, knotwork, gears, c
 Repeat patterns (Phase 2), all off by default:
 
 - `altColors`: colours taken in turn after `fill` (light, dark, light, dark…; Harlequin, Ranger).
-- `altSizes`: sizes taken in turn, as multiples of `size` (big, small…; Cleric's rays).
+- `altSizes`: sizes taken in turn, as multiples of `size` (big, small…; the removed Cleric frame's rays).
 - `skipAroundAccent`: leave out this many elements either side of each bigger one (Monk's jade beads).
 - `alternateSides`: every other element moves inwards by this many band widths, the rest outwards, and points the other way (Druid's leaves).
 
@@ -184,20 +185,23 @@ These are the conventions of token-maker's `frameKit.ts` (`alongBand(g, count, a
 
 ### 4.3 Reading files safely
 
-- A file must say `format: 'frame-studio-project'` and a `schemaVersion` ≤ the one this version knows; otherwise it is refused with a plain-English reason. Future versions add a migration (`MIGRATIONS[n]` turns version n into n + 1).
+- A file must say `format: 'frame-studio-project'` and a `schemaVersion` ≤ the one this version knows (the `frame-studio-…` names, here, in §4.8 and in the browser storage keys, are from before Frame Studio was renamed Frame Maker; they are kept so older files and saved data still open); otherwise it is refused with a plain-English reason. Future versions add a migration (`MIGRATIONS[n]` turns version n into n + 1).
 - Every field is checked; a bad value falls back to its default and a warning is shown. Numbers are clamped to their ranges.
 - A layer kind this version doesn't know becomes an `unsupported` layer: kept exactly, saved back exactly, shown with a warning, not drawn. Nothing is silently dropped. This works inside groups too.
 - Duplicate layer ids (anywhere in the tree) get fresh ones. Groups can nest up to 8 deep.
-- **Version 1 → 2** (`MIGRATIONS[1]`): adds `stage.light = 225` and, on every layer, `clip: 'none'`; lines get no wave, repeats get no patterns. A test (`src/project/fixtures.test.ts`) opens real version-1 files saved by Phase 1 (`src/project/fixtures/v1/`) and checks that they draw pixel for pixel as Phase 1 drew them.
-- **Version 2 → 3** (`MIGRATIONS[2]`): only adds things (texture layers, the ring paint), so nothing changes. Version-2 files saved by Phase 2 are in `src/project/fixtures/v2/`.
-- **Version 3 → 4** (`MIGRATIONS[3]`): lit paints get `highlight: null`, linear paints `followLight: false`, gradient stops `opacity: 1` and repeats `shaded: true, show: []`, in groups too, so nothing changes. Version-3 files saved by Phase 3 (a lit/pressed/across/linear paint mix on a rounded token lit from 135°, and both texture templates) are in `src/project/fixtures/v3/`.
-- **Version 4 → 5** (`MIGRATIONS[4]`): every layer of a kind this version knows gets `effects: []`, shapes and paths `faceted: false, facetTable: 0.5, facetDepth: 1`, in groups too, so nothing changes; a layer of a kind it doesn't know is left exactly as it was. An effect of a kind this version doesn't know is left out with a warning (a layer that can't be read keeps its effects in its kept data). Version-4 files saved by Phase 5 (Jewelled on a hexagon lit from 300°, and Paladin converted to layers on a thick square) are in `src/project/fixtures/v4/`.
-- **Version 5 → 6** (`MIGRATIONS[5]`): repeats get `follow: null`, no variation, the brilliant cut at Phase 6's numbers and no setting; shapes and paths `radialCount: 1`; in groups too, so nothing changes. Version-5 files saved by Phase 6 (Dwarven bronze on a hexagon lit from 300°, Eldritch crystal on a square with the sample picture, Radiant gold) are in `src/project/fixtures/v5/`. From Phase 7 on, `npm run make-fixtures -- file:template:shape:light:showArt …` writes a version's fixtures before the next phase changes the format.
-- **Version 6 → 7** (`MIGRATIONS[6]`): lines get `waveFit: 0` and wear effects (on layers and on settings) `scratches: 0`, so nothing changes. Version-6 files saved by Phase 7 (the Royal inscription on a square lit from 135° and on a flat hexagon with the sample picture; they have text, so the test loads Frame Maker's fonts) are in `src/project/fixtures/v6/`.
-- **Version 7 → 8** (`MIGRATIONS[7]`): only a version number. Masks, shared height, combining, strokes and separate handles are all off when a file leaves them out (`mask: null`, `heightMode: 'none'`, `combine: 'normal'`, `stroke: 0`, no `handleIn`), which is how earlier files have them. Version-7 files saved by Phase 8 (the Overgrown ruin on a hexagon lit from 300° and on a circle with the sample picture) are in `src/project/fixtures/v7/`. An unsupported layer keeps its own mask and height settings in its kept data.
-- **Version 8 → 9** (`MIGRATIONS[8]`): only a version number; the lighting rig is off when a file leaves it out (no extra lights, no ambient colour, no bloom or bleed). Version-8 files saved by Phase 9 (the Rune-carved plates on a square lit from 140° and on a circle with the sample picture) are in `src/project/fixtures/v8/`. Library files can carry your own styles since version 9 (`styles: [{ name, effects }]`, §6.8); older readers ignore them.
-- **Version 9 → 10** (`MIGRATIONS[9]`): lines get `waveShape: 'sine', raised: false`; repeats `detail: null, multipleOf: 1, wander: 0, fillPaint: null, paintEach: false`; shapes `element: 'heart', detail: null`; shapes and paths `fillPaint: null, paintEach: false`; in groups too, so nothing changes. The new textures, ornaments and the photo paint are new kinds. Version-9 files saved by Phase 10 (the Overgrown ruin on a hexagon lit from 45°, the Royal inscription on a square with the sample picture) are in `src/project/fixtures/v9/`.
-- **Version 10 → 11** (`MIGRATIONS[10]`): only a version number; a shape's `seed` is 1 when a file leaves it out. The new textures, shapes and the blur effect are new kinds. Version-10 files (Moon & stars on a circle with the sample picture, Grim iron on a hexagon lit from 300°, Royal on a square lit from 140°) are in `src/project/fixtures/v10/`.
+- **Version 1 → 2** (`MIGRATIONS[1]`): adds `stage.light = 225` and, on every layer, `clip: 'none'`; lines get no wave, repeats get no patterns. A test (`src/frame-maker/project/fixtures.test.ts`) opens real version-1 files saved by Phase 1 (`src/frame-maker/project/fixtures/v1/`) and checks that they draw pixel for pixel as Phase 1 drew them.
+- **Version 2 → 3** (`MIGRATIONS[2]`): only adds things (texture layers, the ring paint), so nothing changes. Version-2 files saved by Phase 2 are in `src/frame-maker/project/fixtures/v2/`.
+- **Version 3 → 4** (`MIGRATIONS[3]`): lit paints get `highlight: null`, linear paints `followLight: false`, gradient stops `opacity: 1` and repeats `shaded: true, show: []`, in groups too, so nothing changes. Version-3 files saved by Phase 3 (a lit/pressed/across/linear paint mix on a rounded token lit from 135°, and both texture templates) are in `src/frame-maker/project/fixtures/v3/`.
+- **Version 4 → 5** (`MIGRATIONS[4]`): every layer of a kind this version knows gets `effects: []`, shapes and paths `faceted: false, facetTable: 0.5, facetDepth: 1`, in groups too, so nothing changes; a layer of a kind it doesn't know is left exactly as it was. An effect of a kind this version doesn't know is left out with a warning (a layer that can't be read keeps its effects in its kept data). Version-4 files saved by Phase 5 (Jewelled on a hexagon lit from 300°, and Paladin converted to layers on a thick square) are in `src/frame-maker/project/fixtures/v4/`.
+- **Version 5 → 6** (`MIGRATIONS[5]`): repeats get `follow: null`, no variation, the brilliant cut at Phase 6's numbers and no setting; shapes and paths `radialCount: 1`; in groups too, so nothing changes. Version-5 files saved by Phase 6 (Dwarven bronze on a hexagon lit from 300°, Eldritch crystal on a square with the sample picture, Radiant gold) are in `src/frame-maker/project/fixtures/v5/`. From Phase 7 on, `npm run fm:make-fixtures -- file:template:shape:light:showArt …` writes a version's fixtures (into `src/frame-maker/project/fixtures/v<version>/`) before the next phase changes the format.
+- **Version 6 → 7** (`MIGRATIONS[6]`): lines get `waveFit: 0` and wear effects (on layers and on settings) `scratches: 0`, so nothing changes. Version-6 files saved by Phase 7 (the Royal inscription on a square lit from 135° and on a flat hexagon with the sample picture; they have text, so the test loads Frame Maker's fonts) are in `src/frame-maker/project/fixtures/v6/`.
+- **Version 7 → 8** (`MIGRATIONS[7]`): only a version number. Masks, shared height, combining, strokes and separate handles are all off when a file leaves them out (`mask: null`, `heightMode: 'none'`, `combine: 'normal'`, `stroke: 0`, no `handleIn`), which is how earlier files have them. Version-7 files saved by Phase 8 (the Overgrown ruin on a hexagon lit from 300° and on a circle with the sample picture) are in `src/frame-maker/project/fixtures/v7/`. An unsupported layer keeps its own mask and height settings in its kept data.
+- **Version 8 → 9** (`MIGRATIONS[8]`): only a version number; the lighting rig is off when a file leaves it out (no extra lights, no ambient colour, no bloom or bleed). Version-8 files saved by Phase 9 (the Rune-carved plates on a square lit from 140° and on a circle with the sample picture) are in `src/frame-maker/project/fixtures/v8/`. Library files can carry your own styles since version 9 (`styles: [{ name, effects }]`, §6.8); older readers ignore them.
+- **Version 9 → 10** (`MIGRATIONS[9]`): lines get `waveShape: 'sine', raised: false`; repeats `detail: null, multipleOf: 1, wander: 0, fillPaint: null, paintEach: false`; shapes `element: 'heart', detail: null`; shapes and paths `fillPaint: null, paintEach: false`; in groups too, so nothing changes. The new textures, ornaments and the photo paint are new kinds. Version-9 files saved by Phase 10 (the Overgrown ruin on a hexagon lit from 45°, the Royal inscription on a square with the sample picture) are in `src/frame-maker/project/fixtures/v9/`.
+- **Version 10 → 11** (`MIGRATIONS[10]`): only a version number; a shape's `seed` is 1 when a file leaves it out. The new textures, shapes and the blur effect are new kinds. Version-10 files (Moon & stars on a circle with the sample picture, Grim iron on a hexagon lit from 300°, Royal on a square lit from 140°) are in `src/frame-maker/project/fixtures/v10/`.
+- **Version 11 → 12** (`MIGRATIONS[11]`): on the band, `orient: 'along'` now points emblems (icons, moons, crowns…) out from the token's centre; a new choice, `orient: 'edge'`, keeps everything square to the band's edge. Older repeats of those elements get `'edge'` (`keepEmblemsSquare`), in groups too, so they draw as they did.
+- **Version 12 → 13** (`MIGRATIONS[12]`): only a version number; library pictures (element `picture`, and as a picture paint) are new choices (§4.13).
+- There are no version-11 or version-12 fixture files; run `npm run fm:make-fixtures` before the next format change to save version-13 ones.
 - Fixture files must draw as their version drew them (their `.png` beside them). Since Phase 3 every layer is drawn on its own canvas and composited (§5.3), which changes the rounding of a few nearly transparent edge pixels by a few 255ths; the test allows at most 8/255 in any premultiplied channel and a mean under 0.5/255, which is invisible. A single layer on its own (for example a Token Maker frame against `drawFrame`) is still pixel for pixel.
 - Nothing in a file is ever run as code.
 
@@ -236,11 +240,11 @@ A texture layer draws a procedural surface over the band between `from` and `to`
 - `amount` (how many), `scale` (how big) and `strength` (how strongly they show) are all relative: **1 is what Token Maker draws**. `seed` picks the variation (`seededRandom`, so preview and export match).
 - `where`: everywhere, mostly on the shaded side, or mostly on the lit side, following `stage.light`. Marble does it as the original does (marbling is left out where the band, lit the usual way in the texture's colour, is light); the others are faded towards that side.
 - Every painter, at its default numbers and the original's seed, is **pixel for pixel** the original: `render/textures.test.ts` calls the finishes' own texture functions (`FINISHES.gilded.texture` etc.) and compares, on three shapes. The engine is not edited and its unexported functions are not imported.
-- The **texture library** (`TEXTURES` in `project/defaults.ts`; Add layer → Texture…) offers 11 presets with live thumbnails, optionally with a matching band fill under them.
+- The **texture library** (`TEXTURES` in `project/defaults.ts`; Add layer → Texture…) offered 11 presets in Phase 3 and has 35 now (§4.11, §4.12), with live thumbnails, optionally with a matching band fill under them.
 
 ### 4.7 Converted Token Maker frames (Phase 4)
 
-`src/project/convert.ts` turns a Token Maker frame into editable layers. Every drawn frame shares one build (Token Maker's `render/finishes.ts`), so a converter is a few lines on top of shared pieces, written with the numbers in the frame's finish:
+`src/frame-maker/project/convert.ts` turns a Token Maker frame into editable layers. Every drawn frame shares one build (Token Maker's `render/finishes.ts`), so a converter is a few lines on top of shared pieces, written with the numbers in the frame's finish:
 
 | Token Maker part | Layers |
 |---|---|
@@ -253,16 +257,17 @@ A texture layer draws a procedural surface over the band between `from` and `to`
 
 Token Maker's see-through colours (`rgba(…, 0.55)`) become a solid colour and the layer's opacity, which draws the same because a line or a repeat doesn't overlap itself. Colours come from the frame's colour and highlights colour at conversion time; after that every layer is independent.
 
-- **In the editor:** New offers "Token Maker frames, as editable layers" (marked *Editable*) above the 27 originals; in "Add a Token Maker frame" the editable ones are added as a group. A Token Maker frame layer whose style has a converter shows **Turn into editable layers** in Properties: a group with the layer's name, visibility, opacity, blend and clip takes its place, as one undo step.
+- **In the editor:** New offers "Token Maker frames, as editable layers" (marked *Editable*) above the 27 originals *(now 26, and in New's **Editable layers** tab, §6)*; in "Add a Token Maker frame" the editable ones are added as a group. A Token Maker frame layer whose style has a converter shows **Turn into editable layers** in Properties: a group with the layer's name, visibility, opacity, blend and clip takes its place, as one undo step.
 - **Converted frames follow the light** (§5.1), which the originals can't. At the top-left light they are drawn to match the originals.
-- **How close each is** (`src/project/convert.test.ts`): the original (a legacy layer, itself pixel for pixel `drawFrame`) and the conversion are drawn on every shape and compared, premultiplied: the mean difference per channel (0–255) and the share of pixels that differ visibly (by more than 24/255). Polished and Paladin are checked at 96, 200 and 320 px and thicknesses 0.14 and 0.25; the others at 200 px on every shape and thick on a circle. Each has a limit a little above what it measures; `npm run compare-conversions` draws them side by side with the difference.
+- **How close each is** (`src/frame-maker/project/convert.test.ts`): the original (a legacy layer, itself pixel for pixel `drawFrame`) and the conversion are drawn on every shape and compared, premultiplied: the mean difference per channel (0–255) and the share of pixels that differ visibly (by more than 24/255). Polished and Paladin are checked at 96, 200 and 320 px and thicknesses 0.14 and 0.25; the others at 200 px on every shape and thick on a circle. Each has a limit a little above what it measures; `npm run fm:compare-conversions` draws them side by side with the difference (into `docs/frame-maker/screenshots/conversions/`).
 
 | Frame | Worst mean | Worst visibly different | Limit (mean / %) | What differs |
 |---|---|---|---|---|
 | Polished | 0.10 | 0 % | 0.15 / 0.01 | Nothing (rounding at the band's edges) |
 | Oak, Cobblestone, Starfield, Fighter, Sorcerer, Gilded, Magma | 0.18–0.40 | ≤ 0.16 % | 0.25–0.5 / ≤ 0.25 | Gilded's bead shadows a little stronger; Fighter's and Magma's bright flecks (the texture layer ties their strength to the dents) |
-| Double line, Harlequin, Monk | 0.53–0.82 | ≤ 1.2 % | 0.7–1.1 / ≤ 1.5 | Double line's diamonds lit by the light, more softly; Harlequin's outlines fainter on the light diamonds; Monk leaves one more small bead out beside the big one where the count doesn't divide by 9 |
-| Engraved, Rogue | ~1.1 | ~1.2 % | 1.4 / 1.6 | Tick marks and stitches are flat bars with square ends (not round-capped strokes) |
+| Double line | – | – | 1.6 / 4 | Its diamonds lit by the light, more softly (the limit was raised after Phase 4; see `convert.test.ts`) |
+| Harlequin, Monk | 0.53–0.82 | ≤ 1.2 % | 0.75–1.1 / ≤ 1 | Harlequin's outlines fainter on the light diamonds; Monk leaves one more small bead out beside the big one where the count doesn't divide by 9 |
+| Engraved, Rogue | ~1.1 | ~1.2 % | 1.4 / 1.5–1.6 | Tick marks and stitches are flat bars with square ends (not round-capped strokes) |
 | Arcane, Infernal, Wizard | 1.8–2.1 | ≤ 0.65 % | 2.4–2.6 / 0.8–0.9 | Runes and glow match; the marbling is judged by its colour lit the usual way rather than by the band's own lighting, so a few patches move |
 | Paladin | 2.0 | 4.1 % | 2.5 / 5 | Frame Maker's crosses: lit from the stage's light (the original lights each one from its own top left, so the bottom crosses look lit from below), with a softer gradient; slightly thinner upright; a single shadow; at hexagon corners a cross can face along the next side |
 | Druid (Phase 8) | 0.99 | 1.2 % | 1.2 / 1.5 | A growth layer: the leaves are shaded by the stage's light |
@@ -273,7 +278,7 @@ Token Maker's see-through colours (`rgba(…, 0.55)`) become a solid colour and 
 | Bard (version 10) | 0.33 | 0.26 % | 0.6 / 0.35 | Nothing visible: Token Maker's own notes, wandering and single or paired in its random order |
 | Warlock (version 10) | 1.93 | 2.4 % | 2.2 / 3 | The eyes are lit from the stage's light and their shadows are softer |
 | Ranger (version 10) | 2.42 | 7.1 % | 2.8 / 8 | The thin fletching chevrons sit a hair further along the band |
-| Cleric | 4.2 | 9.3 % | 5.5 / 12 | The rays are counted along their own line rather than the band's middle, so there can be one or two more or fewer and they drift out of step; long and short rays share one position across |
+| Cleric *(removed in the frame review; no longer converted or tested)* | 4.2 | 9.3 % | 5.5 / 12 | The rays are counted along their own line rather than the band's middle, so there can be one or two more or fewer and they drift out of step; long and short rays share one position across |
 
   (Worst over every shape, size and thickness tested. A mean of 1/255 is invisible; the differences above are in fine detail, which is why the default is "looks the same", §9.)
 - **Converted in Phase 8** with the generators: Druid, Knotwork, Artificer, Barbarian (22 frames, 21 drawing styles, in all).
@@ -281,7 +286,7 @@ Token Maker's see-through colours (`rgba(…, 0.55)`) become a solid colour and 
 
 ### 4.8 Layers on the move: copied, saved and in library files (Phase 5)
 
-`src/project/transfer.ts`. Layers that leave a project travel as a small project-shaped object, so they are read by `parseProject` with every check and migration of §4.3 (an old copy is migrated, a layer from a newer version stays `unsupported` and is written back as it came):
+`src/frame-maker/project/transfer.ts`. Layers that leave a project travel as a small project-shaped object, so they are read by `parseProject` with every check and migration of §4.3 (an old copy is migrated, a layer from a newer version stays `unsupported` and is written back as it came):
 
 ```ts
 { format: 'frame-studio-layers', schemaVersion, name, stage, layers }   // copied layers, or one library item
@@ -292,7 +297,7 @@ Token Maker's see-through colours (`rgba(…, 0.55)`) become a solid colour and 
 - A project file is accepted anywhere layers are (its layers become one item, named after it). A library file's items that can't be read are left out, each with a warning.
 - When layers are put into a design every id is renewed (`cloneWithNewIds`), so the same item can be added any number of times.
 
-**Project files can carry a preview** (Export → Project file with a preview): a 256 px see-through PNG as a data URL in a top-level `preview` field, after the layers, for apps that list designs (Token Maker's frame tiles). Reading a file ignores it; it changes nothing else in the format, so the schema version stays 4.
+**Project files can carry a preview** (Export → Project file with a preview): a 256 px see-through PNG as a data URL in a top-level `preview` field, after the layers, for apps that list designs (Token Maker's frame tiles). Reading a file ignores it; it changes nothing else in the format, so it needed no new schema version.
 
 ### 4.9 Tracks: ornaments and text along any path (Phase 7)
 
@@ -307,7 +312,7 @@ Token Maker's see-through colours (`rgba(…, 0.55)`) become a solid colour and 
 
 `render/text.ts`. A **text** layer places its letters one by one along its track: the band at `at`, or the first track of the layer it follows. `along` (0–1 of the track) is the text's middle (`align: 'centre'`) or its start; letters stand with their tops outwards (to the left of the direction of travel); `reverse` runs the other way with the tops inwards, for the bottom of a token. `size` is the capital height in band widths, `spacing` extra room as a share of it. Text longer than a closed track stops rather than overlapping itself.
 
-- **Fonts:** `runes` is an Elder Futhark alphabet drawn from strokes (letters map to runes, "th" and "ng" have their own, spaces become two dots), identical everywhere; `grenze` (Grenze 600) and `atkinson` (Atkinson Hyperlegible 700) are the fonts Frame Maker already ships. The editor loads them before drawing (`ui/fonts.ts`) and forgets pictures drawn before they arrived; node (tests, scripts) loads the same files (`scripts/nodeFonts.ts`). Token Maker has the same fonts.
+- **Fonts:** `runes` is an Elder Futhark alphabet drawn from strokes (letters map to runes, "th" and "ng" have their own, spaces become two dots), identical everywhere; `grenze` (Grenze 600) and `atkinson` (Atkinson Hyperlegible 700) are the fonts Frame Maker already ships. The editor loads them before drawing (`ui/fonts.ts`) and forgets pictures drawn before they arrived; node (tests, scripts) loads the same files (`scripts/frame-maker/nodeFonts.ts`). Token Maker has the same fonts.
 - Effects work on text as on any layer: the Engraved style cuts it into the band, a glow makes glowing runes.
 
 A **contours** layer is several lines at once: `count` lines from `from` across, `spacing` apart, the first `width` wide and the last `1 − taper` times that, each with the layer's paint (every other one in `altColor` if set). It is drawn as that many line layers (`contourLines`), so it looks exactly like lines would.
@@ -326,8 +331,8 @@ Built on a separate branch alongside Phases 6–7 and brought onto the Phase 10 
 - **The `picture` paint:** `{ kind: 'picture', picture, scale, angle, bend, tint, lighting }` tiles `scale` band widths across, turned `angle`; `bend` follows the band round the token (on band fills; lines and fills lie flat); `tint` recolours it keeping its light and dark; `lighting` lightens the side facing the light and darkens the other. The texture library has a **Photo textures** section that adds a band fill of one.
 - **Fills with a paint** (`fillPaint`, `paintEach` on repeats, shapes and paths): metal lighting, gradients, colours round the ring or photos instead of the fill colour. The paint is drawn once over the whole picture (`paintCanvas`) and used as a pattern set at the moment of filling (`paintPattern`): across the token each ornament shows its own part; with `paintEach` the whole paint is shrunk into each one. Shading is laid over it as light and shade. A faceted shape keeps its fill colour.
 - **Reset buttons:** the ↺ beside a slider or colour puts it back as a new layer, effect or stage has it, as one undo step; it stays in place, disabled, when there is nothing to reset.
-- **Templates:** Moon & stars, Frostbound, Celtic knots, Royal (a crown ornament over fleurs-de-lis and jewels) and Grim iron.
-- `npm run showcase -- ornaments|textures|photos|fills|templates|shapes|crafted|converted out.png` draws them on one sheet (docs/screenshots/27–30, 33–35; version 11: 38–40).
+- **Templates:** Moon & stars, Frostbound, Celtic knots, Royal (a crown ornament over fleurs-de-lis and jewels) and Grim iron. *(Removed from New in the frame review; they survive as test samples in `src/frame-maker/test/sampleDesigns.ts`, and Frostbound and Grim iron live on as review frames, §5.)*
+- `npm run fm:showcase -- ornaments|textures|photos|fills|templates|shapes|crafted|converted out.png` draws them on one sheet (`docs/frame-maker/screenshots/` 27–30, 33–35; version 11: 38–40).
 
 ### 4.12 Blending, blur, natural and strange textures, more shapes (version 11)
 
@@ -339,7 +344,7 @@ The owner sent six hand-painted ring frames (gilded filigree over red enamel; a 
   - The **pixel textures** (crystal, lava, smoke, mottled, lichen, caustics, nebula) are worked out per pixel from where it is on the band: across (0–1) from `insetOf`, the inset whose outline passes through it (exact for every token shape), and along, in band widths, from the band's middle outline measured round 2048 directions, so they follow the band on squares and hexagons. Their noise repeats a whole number of times round the band, so there is no seam at the top. They are drawn at the picture's own size, so they look the same at every size.
 - **12 more photo textures** (CC0, Poly Haven and ambientCG, like the first 20; §4.11): ember streaks, molten rock, moss, blue onyx, black onyx, plane tree bark, coral stone, dark rock, forest floor, lichen rock, cracked mud, tiger rock.
 - **Shapes** (`render/shapeOutlines.ts`): ring (`innerRatio` the hole, wound the other way so a non-zero fill leaves it empty), crescent (horns outwards), half circle, teardrop (point outwards), almond, cross, arch (`corner` from round to pointed), trapezoid (`innerRatio` the outer side), chevron, flower (`sides` petals), squircle (`corner` from nearly square to round), burst and blob (`sides` points or lumps, `seed` the outline). They are point outlines in the −1…1 box, so drawing, faceting and "Turn into a path" share them (a ring can't become a path).
-- **Crafted borders** (`project/craftedTemplates.ts`, a section of New): Gilded filigree, Guild ring (gold and silver), Raven plume, Emberforged, Storm wisps, Riveted plates. Each carries the band thickness (and spacing) it was made for. `npm run fm:compare-pictures -- out.png id=picture.png[@x,y,w,h][#background] …` draws templates beside reference pictures.
+- **Crafted borders** (`project/craftedTemplates.ts`): Gilded filigree, Guild ring (gold), Emberforged and Storm wisps (Raven plume, Riveted plates and the silver Guild ring were removed in the frame review). They used to be a section of New; like every built-in frame they are now filed under New's categories (§6, §6.10). Each carries the band thickness (and spacing) it was made for. `npm run fm:compare-pictures -- out.png id=picture.png[@x,y,w,h][#background] …` draws templates beside reference pictures.
 - **A "Pale gold" material** (§6.4).
 - **Token Maker** draws all of it: `npm run fm:share-copy -- [new files]` copies the reader and renderer into `src/token-maker/frameMaker/` (rewriting only the engine's import path) and updates `SOURCE.json`.
 
@@ -356,7 +361,7 @@ The owner asked for Token Maker's effect and decoration pictures (`public/pictur
 
 ## 5. The renderer
 
-`renderProject(ctx, project, size, { art })` in `src/render/renderProject.ts` draws the preview, the template thumbnails, the PNG export and the test images. One renderer, so the export always matches the preview.
+`renderProject(ctx, project, size, { art })` in `src/frame-maker/render/renderProject.ts` draws the preview, the template thumbnails, the PNG export and the test images. One renderer, so the export always matches the preview.
 
 1. Clip to the square; origin at the centre.
 2. If `stage.showArt`: the backing colour and the sample picture inside the band's middle (where token-maker's art runs to).
@@ -364,17 +369,17 @@ The owner asked for Token Maker's effect and decoration pictures (`public/pictur
 
 Two options exist for Token Maker (§10): `band` draws on a given band (shape and edges in pixels) instead of the one the stage makes, and `clear: false` draws over what is already there. The cache key (§5.3) is the band's edges, not the stage's numbers, so both give the same pictures.
 
-Painters per type are in `src/render/layers.ts` (shapes and paths in `src/render/placed.ts`). The legacy layer calls token-maker's `drawFrame` with exactly the geometry token-maker would use; a test checks every frame is pixel-identical to a direct `drawFrame` call.
+Painters per type are in `src/frame-maker/render/layers.ts` (shapes and paths in `src/frame-maker/render/placed.ts`). The legacy layer calls token-maker's `drawFrame` with exactly the geometry token-maker would use; a test checks every frame is pixel-identical to a direct `drawFrame` call.
 
 Editor-only drawing (selection outlines, handles, path points) is on a separate overlay canvas and never reaches the export.
 
 The stage bar keeps a fixed layout (the light's caption has a fixed width and its reset button's room is kept), so moving the light never resizes the canvas.
 
-*(Frame reviews with the library pictures, owner's picks: `project/reviewFrames.ts` lists the chosen frames, and their projects are saved as made in `project/reviewFramesData.ts`. A remake keeps the id of the frame it replaces (its entry leaves `frameVersions.ts`; a kept original with that id, such as Guild ring (gold) or Celestial halo, draws the remake), so tokens made with it get the new look. New frames get new ids. Remakes take the place of the old entry in its list (`remadeFrame`), keeping its group and `after`; their own names, descriptions and colour slots are in `reviewFrames.ts`. Token Maker's code-drawn Cobblestone, Druid, Paladin, Warlock, Fighter and Artificer were replaced by Frame Maker designs (Stone cobbles, Druid’s oak and Druid’s vine, Paladin’s oath, Warlock’s watchers, Fighter’s plate, Artificer’s brass): they are no longer offered in the picker (`sections/frameTiles.ts`), but tokens made with them still draw them. Owner's rule: every built-in frame's band is 7% of a square thick (`BUILT_IN_THICKNESS` = 0.14 in `builtInFrames.ts`, applied to every built-in project), so picking any frame gives the same thickness.)*
+*(Frame reviews with the library pictures, owner's picks: `project/reviewFrames.ts` lists the chosen frames, and their projects are saved as made in `project/reviewFramesData.ts`. A remake keeps the id of the frame it replaces (its entry leaves `frameVersions.ts`; a kept original with that id, such as Guild ring (gold) or Celestial halo, draws the remake), so tokens made with it get the new look. New frames get new ids. Remakes take the place of the old entry in its list (`remadeFrame`), keeping its group and `after`; their own names, descriptions and colour slots are in `reviewFrames.ts`. Token Maker's code-drawn Cobblestone, Druid, Paladin, Warlock, Fighter and Artificer were replaced by Frame Maker designs (Stone cobbles, Druid’s oak and Druid’s vine, Paladin’s oath, Warlock’s watchers, Fighter’s plate, Artificer’s brass): they are no longer offered in the picker (`REPLACED` in `src/token-maker/sections/frameTiles.ts`), and nor, since the owner removed 30 look-alike frames, are Engraved, Ranger, Magma, Sorcerer, Monk and Barbarian; tokens made with any of them still draw them. Owner's rule: every built-in frame's band is 7% of a square thick (`BUILT_IN_THICKNESS` = 0.14 in `builtInFrames.ts`, applied to every built-in project), so picking any frame gives the same thickness.)*
 
 ### 5.1 The light direction
 
-`stage.light` is where the light comes from, in degrees (0 right, 90 below, 225 top left). `src/render/light.ts` turns everything Frame Maker lights itself:
+`stage.light` is where the light comes from, in degrees (0 right, 90 below, 225 top left). `src/frame-maker/render/light.ts` turns everything Frame Maker lights itself:
 
 - the `lit` paint: token-maker's 360-entry colour tables are turned round so their lit side faces the light (`turnTable`); on lines, the stand-in gradient turns with it;
 - beads (`sphere`) and the shading of elements, shapes and paths (`lightAt`, `shadedFill`);
@@ -410,7 +415,7 @@ Budget (tested): a 10-layer textured design draws at 512 px in about 140 ms from
 | **Bevel and surface** (`bevel`) | The 2.5D surface system. A height map is made from the picture's shape: each painted pixel's distance from the edge (an exact Euclidean distance transform), divided by the bevel width and put through a **profile** (rounded, chiselled, cove, rim, steps), times the depth; sunk in turns it upside down. A **surface** is added on top (hammered dents, rough grain, brushed streaks running round the token, cracked plates, scales or studs; seeded cell and fractal noise sized in band widths). The height map is softened a little (always at least 2 px, so the pixel steps of an edge don't show as streaks), turned into **normals**, and lit by the stage's light at the bevel's light height: the side facing the light is mixed towards the lit-side colour, the side away towards the shaded-side colour, both measured against how a flat surface is lit (so a flat middle keeps its colour), plus a shine (Blinn–Phong) whose sharpness and strength come from the gloss. |
 | **Shadow** | Outside: the picture's shape, moved away from the light by the distance, blurred, put behind it. Inside: the outside moved the same way and blurred, darkening the edge that faces the light (for engraving). |
 | **Glow** | Fades with the exact distance from the edge, outside (behind the picture) or inside, so thin runes glow as brightly as a wide band; softened a little. |
-| **Material colour** (`recolour`) | A gradient map: each pixel's lightness picks a colour from the stops (dark at 0, light at 1), mixed in by the amount. After a bevel it turns the grey shading into gold, bronze, bone…; 14 ready-made **materials** (`MATERIALS` in `project/styles.ts`). |
+| **Material colour** (`recolour`) | A gradient map: each pixel's lightness picks a colour from the stops (dark at 0, light at 1), mixed in by the amount. After a bevel it turns the grey shading into gold, bronze, bone…; 15 ready-made **materials** (`MATERIALS` in `project/styles.ts`; Pale gold was added in version 11). |
 | **Colour adjust** | Hue turn (a colour matrix, as CSS's hue-rotate), vividness, brightness, contrast. |
 | **Blur** (version 11) | Soft (the box blur run three times, premultiplied), spin (each pixel averaged along the circle round the token's middle) or zoom (along the line out from it), `amount` band widths long; "Keep its shape" keeps the picture's own alpha. |
 | **Wear and grime** | Chips bitten out of the edge (where edge nearness plus noise passes a threshold), edges rubbed bright, and blotches of grime colour, weaker at the edge. Put it before a bevel and the bevel follows the chips. |
@@ -482,7 +487,7 @@ A **setting** follows the gem's outline (or an oval round any other element): a 
 
 ## 6. The editor
 
-`src/App.tsx` + `src/ui/`. Desktop layout from 960 px wide (narrower screens: §6.3):
+`src/frame-maker/App.tsx` + `src/frame-maker/ui/`. Desktop layout from 960 px wide (narrower screens: §6.3):
 
 - **Top bar:** name (click to rename), New (template picker: laid out like Token Maker's "Choose a frame" gallery, with a search, Token Maker's tags to filter by, and a tab per group — All frames in Token Maker's ranking, each category, and Editable layers — plus a Blank project button), Open, Save (`.framemaker.json`), **Export** (below), Undo/Redo, **Basic / Advanced** switch, **Help** (the welcome card).
 - **Layers panel (left):** top of the stack first; a group's layers sit indented under it and the group folds open and shut. Click to select; **Ctrl+click** adds a layer to the selection and **Shift+click** selects a run; eye = show/hide; padlock = lock; double-click or F2 to rename; drag, Alt+↑/↓ or the arrow buttons to reorder (at the top or bottom of a group, moving steps out of it; dropping on the lower half of a group's row puts the layer in it); **Group** (Ctrl+G) puts the selected layers in a new group where the top-most of them was; **Ungroup** (Ctrl+Shift+G); Duplicate (Ctrl+D, a group with everything in it); **Copy** (Ctrl+C; §6.2); **Add to library** (§6.1); Delete (Del). **Add layer** offers Band fill, Line, Repeated shapes, Shape, Path, Group, **Texture…** (the texture library), Token Maker frame… (as editable layers or the original), **From your library…** and **Paste layers**. The books button beside it opens **Your library**.
@@ -490,10 +495,10 @@ A **setting** follows the gem's outline (or an oval round any other element): a 
 - **Drawing a path:** Add layer → Path starts drawing. Each click adds a point (the first click places the path on the band); click the first point or press Enter to finish (the path is then closed), Escape to stop without closing. When drawing ends the path's anchor moves to the middle of what was drawn, so it turns and resizes about its centre. **Edit points** (Properties) shows the points (squares) and curve handles (circles): drag them; double-click a point to make it smooth or sharp; Delete removes the chosen point; **Add points** carries on drawing.
 - **Light dial:** drag the sun round, or focus it and use the arrow keys (Shift = 15° steps); the reset button returns it to the top left.
 - **Properties panel (right):** controls for the selected layer's type. Basic shows the common ones (for a Token Maker frame with a converter, **Turn into editable layers**; for repeats, **Shaded by the light** and a **Patterns** section: which ones to show (a row of on/off switches), alternate colours and sizes, alternate sides; for lines, **Wavy**; for shapes and paths: fill, shading, outline, mirror, raised, **Place freely**; for textures: kind, colour(s), how many, size, strength, where, variation with a shuffle button, start and end across the band; for the ring paint: a ring preview and each colour with its angle, "Turn with the light"; for shapes and paths, **Cut into facets** with the flat top and facet depth). Under them, for every layer, **Opacity and blend mode** (version 11: opacity, blend mode and **Cut a hole in the layers below**, the knockout, which hides the blend mode while it is on) and the **Effects** section (§6.4). Advanced adds **clip**, outline, glow, "bigger one every…" and "leave gaps beside the bigger ones", rune/note pattern, gradient stop positions and opacities, "Turn with the light" for gradients across the token, highlight/shade amounts and the **highlight colour** of metal paints, the **numeric position, size, stretch and rotation** of shapes and paths, and **Project data** (the JSON, editable and checked like an opened file).
-- **Template picker:** Blank; **Token Maker's frames** — every built-in design Token Maker lists (the kept starting designs, Crafted borders and themed borders, and the frame review's versions), filed under broad categories (`frameCategories.ts`); the Token Maker frames that convert into editable layers (marked *Editable*; hovering shows any small difference from the original); and the Token Maker frames as the originals, by category, with live thumbnails. Also used to add a Token Maker frame to a project, as a group of editable layers or as the original.
-- **Texture library:** the 11 texture presets as tiles drawn by the renderer on a thick band; "Also add a matching band colour under it" (on by default when the project is empty) adds a lit band fill and the texture as one undo step.
-- **Export** (top bar, Phase 5): a picture (PNG) at 256–2048 px or **any size from 16 to 4096 px**, with the middle see-through or the sample picture; a **sheet of the design on every token shape** (five pictures side by side, each up to 1024 px, 1/16 of a picture apart, see-through); or the **project file with a preview picture** (§4.8). All drawn by `renderProject`.
-- **Help:** every control has a help tip, one plain sentence (`ui/help.ts`, or a control's own `hint`): a small "?" beside its label shows it when pointed at, tapped or focused, and screen readers hear it as the control's description (`aria-describedby`). A test opens every kind of layer and paint in Advanced mode, the stage bar and the export menu, and fails on any control without one. The **welcome card** shows on a first visit (remembered in localStorage, `frame-maker:welcomed`) and again from the **Help** button in the top bar; it doesn't block the editor.
+- **Template picker:** Blank; **Token Maker's frames** — every built-in design Token Maker lists (the kept starting designs, Crafted borders and themed borders, and the frame review's versions), filed under broad categories (`frameCategories.ts`); the Token Maker frames that convert into editable layers (marked *Editable*; hovering shows any small difference from the original); and the Token Maker frames as the originals, by category, with live thumbnails. Also used to add a Token Maker frame to a project, as a group of editable layers or as the original. The picker and its designs (about 660 kB) are fetched the first time New or Add frame is opened, not with the editor (`TemplateDialog` in `App.tsx`): "Loading frames…" shows meanwhile, and a plain message if they can't be loaded. The preview is drawn at most once per animation frame, and the editor's parts read only the part of the project they show (`useProjectPart`), so a slider step doesn't redraw the whole editor.
+- **Texture library:** the 35 texture presets (and a **Photo textures** section) as tiles drawn by the renderer on a thick band; "Also add a matching band colour under it" (on by default when the project is empty) adds a lit band fill and the texture as one undo step.
+- **Export** (top bar, Phase 5): a picture (PNG) at 256–2048 px or **any size from 16 to 4096 px**, with the middle see-through or the sample picture; a **sheet of the design on every token shape** (five pictures side by side, each up to 1024 px, 1/16 of a picture apart, see-through); or the **project file with a preview picture** (§4.8); or a **Token pack** (§6.8). All drawn by `renderProject`. When Frame Maker runs inside the site, the menu also has **Frame for Token Maker**: **Send to Token Maker** passes the design, with its preview, to Token Maker on the main page (`io/sendToTokenMaker.ts`, through the site's shell), which uses it as the token's frame and keeps it in its list of Frame Maker designs (§10).
+- **Help:** every control has a help tip, one plain sentence (`ui/help.ts`, or a control's own `hint`): a small "?" beside its label shows it when pointed at, tapped or focused, and screen readers hear it as the control's description (`aria-describedby`). A test opens every kind of layer and paint in Advanced mode, the stage bar and the export menu, and fails on any control without one. The **welcome card** shows on a first visit (remembered in localStorage, `frame-studio:welcomed`) and again from the **Help** button in the top bar; it doesn't block the editor. Its **Artwork credits** (`ui/Credits.tsx`) say where the photo textures and library pictures come from.
 
 ### 6.4 Effects and the style library (Phase 6)
 
@@ -503,15 +508,15 @@ A **setting** follows the gem's outline (or an oval round any other element): a 
 - **Styles…** opens the style library: 26 styles in six groups (Metal: polished gold, silver, hammered bronze, blackened iron, brushed steel, verdigris copper; Stone and bone: carved stone, cracked flagstone, obsidian, ancient bone, dragon scales; Crystal: glossy gem, amethyst, ice; Carving: engraved, embossed, stepped rim, coin rim; Magic: arcane, hellfire, holy radiance, necrotic, frost; Finish: soft shadow, raised, aged and worn). Each tile is **your design with the selected layer in that style**, drawn by the renderer on a thicker band, so you choose by seeing it. Picking one gives every picked layer the style's effects (each its own copy), replacing theirs or, with "Add to its effects instead of replacing them", after them; one undo step. A style is only effects, so after picking one each effect is ordinary and can be changed, switched off or removed.
 - **Copy effects / Paste effects:** copies the selected layer's effects and gives them to every picked layer (Ctrl+click to pick several), in place of their own, one undo step.
 - Metal and stone styles are a bevel followed by a material colour, so they work on any colour; crystal, magic and carving styles keep the layer's colour.
-- `npm run effects-sheet -- out.png [size] [shape]` draws every style and every effects template on one picture.
+- `npm run fm:effects-sheet -- out.png [size] [shape]` draws every style and every effects template on one picture.
 
 ### 6.1 The layer library (Phase 5)
 
-`src/state/library.ts`, `src/ui/LibraryDialog.tsx`. Pick a layer or group (or several) and press **Add to library** (the bookmark under the layer list). **Your library** (the books button over the list, or Add layer → From your library…) shows every item as a tile drawn by the renderer on a thick plain band; clicking one adds its layers just above the selected layer, as one undo step, with new ids. Items can be renamed, removed and exported one at a time; **Export all** downloads a library file and **Import…** adds the items of a library file, a file of copied layers or a project file. The library is kept in this browser's IndexedDB (`frame-maker:library`, each item stored as the text of a layers file, so it is migrated when Frame Maker is updated).
+`src/frame-maker/state/library.ts`, `src/frame-maker/ui/LibraryDialog.tsx`. Pick a layer or group (or several) and press **Add to library** (the bookmark under the layer list). **Your library** (the books button over the list, or Add layer → From your library…) shows every item as a tile drawn by the renderer on a thick plain band; clicking one adds its layers just above the selected layer, as one undo step, with new ids. Items can be renamed, removed and exported one at a time; **Export all** downloads a library file and **Import…** adds the items of a library file, a file of copied layers or a project file. The library is kept in this browser's IndexedDB (`frame-studio:library`, each item stored as the text of a layers file, so it is migrated when Frame Maker is updated).
 
 ### 6.2 Copy, cut and paste (Phase 5)
 
-`src/state/clipboard.ts`. **Ctrl+C / Ctrl+X / Ctrl+V** (when not typing in a box), the **Copy** button under the layer list and **Add layer → Paste layers**. Copied layers (the picked ones, bottom first; a picked group brings its layers) go on the system clipboard as the text of a layers file, so they reach another tab, another browser window or even another browser, and into localStorage (`frame-maker:clipboard`), which every Frame Maker tab of the browser shares, for when the clipboard can't be read without asking (the Paste menu item). Pasting puts them above the selected layer with new ids, as one undo step; other text on the clipboard is left alone. Cut leaves locked layers where they are.
+`src/frame-maker/state/clipboard.ts`. **Ctrl+C / Ctrl+X / Ctrl+V** (when not typing in a box), the **Copy** button under the layer list and **Add layer → Paste layers**. Copied layers (the picked ones, bottom first; a picked group brings its layers) go on the system clipboard as the text of a layers file, so they reach another tab, another browser window or even another browser, and into localStorage (`frame-studio:clipboard`), which every Frame Maker tab of the browser shares, for when the clipboard can't be read without asking (the Paste menu item). Pasting puts them above the selected layer with new ids, as one undo step; other text on the clipboard is left alone. Cut leaves locked layers where they are.
 
 ### 6.3 Phones, touch and the keyboard (Phase 5)
 
@@ -525,14 +530,14 @@ A **setting** follows the gem's outline (or an oval round any other element): a 
 - **Repeated shapes:** **Follow** picks the band or any path or line layer (by name); when following, **Facing** (along the path or upright) replaces the position across the band. **Patterns** has **Size at the end**; **Random variation** has vary the size, vary the angle, leave some out and the variation number with a shuffle button. For cut gems, **Gem cut** (cut, facets, table, crown height, sparkle). **Setting** (any element): no setting, bezel, four or six claws, its colour and **Setting style** (gold, silver, bronze, iron, steel, verdigris or plain); in Advanced, the setting's own effect list.
 - **Shapes and paths:** a **Radial array** section: copies round a point, distance from the middle, start angle, mirror every other copy. The handles stay on the first copy (moving drags the whole array; turning turns it).
 - **Add layer → Text** and **Contours**. Text has the words, font, colour, letter height and spacing, Follow, position across, round the token, line up (centred or starting there), read the other way, outline.
-- Template: **Royal inscription** (gold, engraved contour lines and inscription, rubies in gold claw settings following a hidden wavy line).
+- Template: **Royal inscription** (gold, engraved contour lines and inscription, rubies in gold claw settings following a hidden wavy line). *(No longer a template: removed from New in the frame review; it is a test sample in `src/frame-maker/test/sampleDesigns.ts`, and a remade Royal inscription is a review frame.)*
 - A hidden layer's row in the list is muted and slanted rather than half see-through, so it stays readable (an axe finding).
 
 ### 6.6 Generators (Phase 8)
 
 - **Add layer** offers Growth, Plates and cells, Cracks and lightning, Knotwork, Gears and Chain. Each has its settings in Properties with a help tip, Follow where it runs along a track, and a variation number with a shuffle button where it is seeded. Growth's **Kind** applies that kind's starting settings.
 - **Effects:** Distortion (amount, wobble size, variation); Wear and grime has Scratches. Lines have **Fit the waves to the band** with a wave length.
-- **Templates:** Overgrown ruin (stone plates with missing pieces and cracks, a verdigris knotwork band, roots and a creeper, only generators and styles). Druid, Knotwork, Artificer and Barbarian are now Token Maker frames that convert into editable layers (§4.7).
+- **Templates:** Overgrown ruin (stone plates with missing pieces and cracks, a verdigris knotwork band, roots and a creeper, only generators and styles; *no longer a template: removed from New in the frame review, kept as a test sample in `src/frame-maker/test/sampleDesigns.ts`*). Druid, Knotwork, Artificer and Barbarian are now Token Maker frames that convert into editable layers (§4.7).
 
 ### 6.7 Precise control (Phase 9)
 
@@ -540,9 +545,9 @@ A **setting** follows the gem's outline (or an oval round any other element): a 
 - **Groups:** **Combine shapes**; **turn round the token** 15° either way (band positions slide round, free shapes move round the centre; `turnLayer` in `hitTest.ts`); dragging any of a picked group's layers on the canvas moves the whole group (each layer moves as if it were dragged).
 - **Paths:** **Stroke to shape** with tapers; for a smooth point, **Separate handles** / **Join handles**, and holding **Alt** while dragging a handle separates them. **Shapes:** **Turn into a path**.
 - **Effects:** Sides (extrude), Grow or shrink.
-- **Zoom and pan:** zoom buttons under the canvas (100 %–800 %, or Ctrl + mouse wheel); zoomed in, the mouse wheel or dragging the empty canvas moves about. The canvas is scaled and drawn sharper to match (up to 4096 px); picking, handles and drawing keep working, since points are measured on the scaled canvas.
+- **Zoom and pan:** zoom buttons under the canvas (100 %–800 %), or the mouse wheel, which zooms towards the pointer; zoomed in, Shift + mouse wheel or dragging the empty canvas moves about. The canvas is scaled and drawn sharper to match (up to 4096 px); picking, handles and drawing keep working, since points are measured on the scaled canvas.
 - **Show** (Advanced): the picture, the height map or the normal map.
-- Template: **Rune-carved plates** (bronze plates with sides, runes carved through them in one height map).
+- Template: **Rune-carved plates** (bronze plates with sides, runes carved through them in one height map). *(No longer a template: removed from New in the frame review; it is a test sample in `src/frame-maker/test/sampleDesigns.ts`.)*
 
 ### 6.8 Workflow (Phase 10)
 
@@ -550,24 +555,35 @@ A **setting** follows the gem's outline (or an oval round any other element): a 
 
 - **Variations** (top bar): six versions of the design drawn by the renderer, each with new seeds (textures, generators, wear, random variation), its colours turned round the colour wheel together (one turn for the whole design plus a little each, saturation and lightness nudged, greys only lighter or darker) and its sizes, widths and counts nudged, all within **How different**; switches choose which. **Locked layers** (and everything in a locked group) stay exactly as they are, as do ids, names, order and the stage; every result goes through the file checker, so numbers stay in their ranges. Picking one is one undo step; **More variations** draws six others. In Effects, **Vary the style** does the same to one layer's effects.
 - **Theme** (top bar): recolours the design from a **theme colour** and, optionally, an **accent colour**. Every colour (Token Maker frame layers and converted frames included) is turned round the colour wheel so the design's average hue (weighted by how colourful each colour is) becomes the theme's, and its colourfulness scaled to the theme's, keeping each colour's lightness, so metal stays metal and shadows stay dark; greys stay grey. With an accent, the colours are split into two families by hue (a few rounds of 2-means on the colour wheel; the family with more colour is the main one) and each follows its own colour. One undo step; locked layers stay. This fixes the old limitation that a converted frame's colours didn't follow a change of the band's colour.
-- **Your own styles:** **Save as a style** in Effects keeps the layer's effects under a name in this browser (IndexedDB, `frame-maker:styles`); they appear first in the style library (**Your styles**, with a remove button), are written into library files by **Export all**, and come in with **Import…**.
+- **Your own styles:** **Save as a style** in Effects keeps the layer's effects under a name in this browser (IndexedDB, `frame-studio:styles`); they appear first in the style library (**Your styles**, with a remove button), are written into library files by **Export all**, and come in with **Import…**.
 - **Lighting…** (over the canvas): the rig of §5.9.
 - **Export → Token pack:** one ZIP (a small stored-zip writer, no new dependency) with the design on all five token shapes at the chosen sizes (128–1024 px), see-through and, optionally, with the sample picture, plus its project file, in a folder named after the design.
 
 ### 6.9 Themed borders (after Phase 10)
 
-`project/themedTemplates.ts`. New has a **Themed borders** section: 21 designs in the styles popular for tabletop tokens (metal and enamel rings, wreaths and fey borders, gothic frames, elemental rings for fire, frost and storm, necrotic, clockwork, Celtic knotwork, scales, stone, nautical, celestial, desert, crystal), built only from ordinary layers, generators and styles, so every part is editable. A few carry their own lighting rig (`stage` patch: bloom, bleed, extra lights, ambient), applied on top of the default stage when they are opened (`themedProject`). A test opens each one, checks it survives a file round trip without warnings, and draws it on every shape. Template pictures are drawn one at a time, only once their tile scrolls into view (`ui/Thumbnail.tsx`), so the picker stays responsive with many tiles.
+`project/themedTemplates.ts`. New had a **Themed borders** section: 21 designs in the styles popular for tabletop tokens (metal and enamel rings, wreaths and fey borders, gothic frames, elemental rings for fire, frost and storm, necrotic, clockwork, Celtic knotwork, scales, stone, nautical, celestial, desert, crystal). Nine are left after the frame review (Fey glade, Gothic thorns, Tidal ring, Archmage’s sigil ring, Hellfire ring, Stormcaller, Clockwork brass, Celtic knot, Celestial halo), filed under New's categories like every built-in frame (§6, §6.10). They are built only from ordinary layers, generators and styles, so every part is editable. A few carry their own lighting rig (`stage` patch: bloom, bleed, extra lights, ambient), applied on top of the default stage when they are opened (`themedProject`). A test opens each one, checks it survives a file round trip without warnings, and draws it on every shape. Template pictures are drawn one at a time, only once their tile scrolls into view (`ui/Thumbnail.tsx`), so the picker stays responsive with many tiles.
 
 Undo/redo works on the structured project (token-maker's `history.ts`): every edit is one step; a slider, colour-picker, handle or point drag is one step. Loading a project starts a fresh history.
 
 Autosave: the project's JSON is written to IndexedDB (`frame-studio:project`) 0.4 s after each change and restored on the next visit. First visit opens Token Maker's Stamped frame. A saved project that can't be read is copied to `frame-studio:unreadable-project` first and the editor says so, so autosaving the new project doesn't overwrite it.
 
-**Replacing the design** (New, Open, Blank project, a template) is one undo step, so Undo brings the old design back, and the message says so. The replaced design is also kept in IndexedDB (`frame-studio:previous-project`, one design: the latest replaced; `src/state/previousProject.ts`), and the New dialog shows it first, as **Your previous design**, so a design replaced by mistake can still be reopened after the page is closed. Opening it swaps the two.
+**Replacing the design** (New, Open, Blank project, a template) is one undo step, so Undo brings the old design back, and the message says so. The replaced design is also kept in IndexedDB (`frame-studio:previous-project`, one design: the latest replaced; `src/frame-maker/state/previousProject.ts`), and the New dialog shows it first, as **Your previous design**, so a design replaced by mistake can still be reopened after the page is closed. Opening it swaps the two.
+
+### 6.10 Built-in frames and colour slots
+
+`project/builtInFrames.ts` (`BUILT_IN_FRAMES`, about 300 designs) is every ready-made design Token Maker lists in its frame picker and Frame Maker offers in New: the owner's **Essentials** (`essentialsData.ts`, kept exactly as saved), the crafted, themed and layered templates, the frame review's versions and remakes (`frameVersions.ts`, `reviewFrames.ts`, `reviewFramesData.ts`, `libraryFrames.ts`), and Token Maker's old picture frames rebuilt from layers (`pictureFrameTemplates.ts`). The shared house-style building blocks (two-tone band, pressed-in step, crease, rims, drop shadow) are in `houseStyle.ts`. Each is filed under one of the broad categories in `frameCategories.ts` (Essentials, Metal & Gems, Stone & Earth, Wood & Nature, Elements, Magic, Sky & Stars, Dark & Grim, Hide, Cloth & Rope), and every one gets the same band thickness (`BUILT_IN_THICKNESS`, §5).
+
+**Colour slots** (`project/colourSlots.ts`): a built-in design names a few slots (its band colour, its highlights…), each owning some of its layers by name. Picking a colour for a slot (in Token Maker's frame picker) moves every colour in those layers by the same step round the colour wheel, in vividness and in lightness, so the design keeps its shading; photo textures and library pictures shown in their own colours are turned by hue too.
+
+### 6.11 Smaller things
+
+- **Panel widths:** the side panels have drag handles on their inner edges (`ui/PanelResizer.tsx`, `ui/panelWidth.ts`): drag, use the arrow keys, or double-click to go back to the normal width. Widths are remembered in this browser.
+- **Themes:** the site's colour themes (`src/shell/palettes.css`, chosen on the main page) apply to Frame Maker too.
 
 ## 7. Quality rules
 
 - Read this file first; update it and `README.md` when something changes.
-- Never edit `src/engine/legacy/`; sync from Token Maker instead.
+- Never edit `src/frame-maker/engine/legacy/`; sync from Token Maker instead.
 - One renderer for preview and export. Keep it pure and pixel-tested.
 - Don't present a Token Maker frame as editable parts until it really is converted. Every converter has a limit in `convert.test.ts` and a row in §4.7.
 - Every new layer type: type + defaults + checker in `migrate.ts` + painter + properties + hit test + tests.
@@ -575,7 +591,7 @@ Autosave: the project's JSON is written to IndexedDB (`frame-studio:project`) 0.
 - Every new schema version: a migration, and version-1 (and later) fixture files that must still open and draw the same.
 - Don't claim tests passed without running them. Run `npm test`, `npm run e2e`, `npm run typecheck`, `npm run lint`, `npm run build` before a PR.
 - Plain-English summaries and Windows PowerShell commands for the owner.
-- Progress screenshots: `npm run screenshots` (with `npm run dev` running) writes `docs/screenshots/`.
+- Progress screenshots: `npm run fm:screenshots` (with `npm run dev` running) writes `docs/frame-maker/screenshots/`.
 
 ## 8. Roadmap
 
@@ -593,7 +609,12 @@ Autosave: the project's JSON is written to IndexedDB (`frame-studio:project`) 0.
 | 8 | Generators: organic growth, cracks and lightning as geometry, plates and cells, knotwork, gears and chains, distortion **(done)** |
 | 9 | Precise control: masks, height compositing, boolean geometry, editing (in/out handles, groups on the canvas, zoom) **(done)** |
 | 10 | Workflow: randomise, your own styles, a theme colour, a lighting rig, batch export **(done)**; more shapes with Token Maker (waiting, §9) |
-| (10) | Brought over from the Phase 6–7 branch (§4.11): the last four conversions, more ornaments and textures, game-icons ornaments, photo textures, paint fills, reset buttons **(done, schema version 10)** |
+| (10) | Brought over from the Phase 6–7 branch (§4.11): the last four conversions, more ornaments and textures, game-icons ornaments (removed again before the public release), photo textures, paint fills, reset buttons **(done, schema version 10)** |
+| One site | Frame Studio and Token Maker combined in one repository and site (October 2026; Frame Studio renamed Frame Maker in November), Frame Maker in `src/frame-maker/`, Token Maker's copy updated with `npm run fm:share-copy` **(done)** |
+| 11 | Blending in Basic, blur, natural and strange textures, 12 more photo textures, 13 more shapes, crafted borders (§4.12) **(done, schema version 11)** |
+| 12 | Emblems on the band point out from the centre; older files keep them square to the edge (§4.3) **(done, schema version 12)** |
+| 13 | Library pictures: Token Maker's pictures and six roses as ornaments and textures (§4.13) **(done, schema version 13)** |
+| Frame review | The owner's picks: remakes and new frames; Cleric, 30 look-alike frames and most starting templates removed; every frame filed by look and material; the gallery loads when first opened; Send to Token Maker **(done)** |
 
 ## 9. Owner answers and open questions
 
@@ -604,7 +625,7 @@ Autosave: the project's JSON is written to IndexedDB (`frame-studio:project`) 0.
    - It drives everything Frame Maker's own code lights: the `lit` paint, shaded beads and element gradients, and the direction of raised shadows.
    - Token Maker frames (legacy layers) are lit from the top left inside the copied engine, which must not be edited. They stay top-left lit unless converted into editable layers (Phase 4, §4.7); the Properties panel says so when the light is moved.
 2. **Using designs in Token Maker:** Token Maker opens `.framemaker.json` project files.
-   - Token Maker needs Frame Maker's project reader and renderer (`src/project/`, `src/render/`). Phase 5 decides how they are shared (copied with a manifest like the engine, or a shared package), keeping one renderer so the frame looks the same in both.
+   - Token Maker needs Frame Maker's project reader and renderer (`src/frame-maker/project/`, `src/frame-maker/render/`). Phase 5 decides how they are shared (copied with a manifest like the engine, or a shared package), keeping one renderer so the frame looks the same in both.
    - In Token Maker the design becomes a third frame kind beside "drawn" and "picture", with its band following Token Maker's thickness and spacing.
 3. **Free shapes and paths:** adaptable by default.
    - A new shape or path is anchored at a point round the band (an angle round the token and an across position) and sized in band widths, so it follows every shape and thickness.
@@ -631,7 +652,7 @@ Autosave: the project's JSON is written to IndexedDB (`frame-studio:project`) 0.
 1. **Converted frames use Frame Maker's own elements** (crosses, beads, runes…) rather than copies of each frame's ornament code, so every part stays an ordinary, editable layer and follows the light. The build, grooves and textures match the originals almost exactly; ornaments look the same but differ in fine detail (§4.7).
 2. **Only what was needed was added to the format** (§4.1): a lit paint's highlight colour, see-through gradient colours, gradients that turn with the light, flat repeats and an on/off pattern. Each is off by default.
 3. **A converted frame is a group** when it replaces a layer (keeping that layer's name, opacity, blend and clip), and a flat list of layers when it starts a new project.
-4. **Frames that would look noticeably different stay unconverted** (Stamped, Ranger, Bard, Warlock, Barbarian, Artificer, Druid, Knotwork) rather than being offered as poor copies.
+4. **Frames that would look noticeably different stay unconverted** (Stamped, Ranger, Bard, Warlock, Barbarian, Artificer, Druid, Knotwork) rather than being offered as poor copies. *(Superseded: Druid, Knotwork, Artificer and Barbarian were converted in Phase 8 and the other four in version 10; every frame converts now, §4.7.)*
 
 **Decided while building Phase 5** (sensible defaults; say if any should change):
 
@@ -649,7 +670,7 @@ Autosave: the project's JSON is written to IndexedDB (`frame-studio:project`) 0.
 4. **Metals are a bevel plus a gradient map**, so "gold" works whatever colour the layer was and the shine and shading stay coherent.
 5. **The knockout is a switch, not a blend mode in the list**, as the brief asks: cutting is geometric, blending is about colour.
 6. **A mask from a clipped layer ignores the base's effects**, so a shadow or glow on the base doesn't let a clipped texture spill out.
-7. **Token Maker needs its copy updated** (`npm run share:export`) to open version-5 files; this build didn't have the token-maker repository, so it is the first step before sharing new designs (`ROADMAP.md`).
+7. **Token Maker needs its copy updated** (then `npm run share:export`) to open version-5 files; this build didn't have the token-maker repository, so it is the first step before sharing new designs. *(Superseded: both apps are now in one repository and the copy is updated with `npm run fm:share-copy`, §10.)*
 
 **Decided while building Phase 7** (sensible defaults within the brief; say if any should change):
 
@@ -679,7 +700,7 @@ Autosave: the project's JSON is written to IndexedDB (`frame-studio:project`) 0.
 2. **Variations turn all the colours together** (with only a little each on their own), so a variation stays in harmony instead of becoming random colours.
 3. **A theme keeps every colour's lightness**, changing only hue and colourfulness, so materials, shading and contrast survive recolouring.
 4. **Extra lights light the 2.5D surfaces (bevels) only**; paints and facets keep Token Maker's single light, so converted frames still match the originals.
-5. **More token shapes (octagon, triangle, shield) are not built yet.** The shapes live in Token Maker's engine, which Frame Maker copies and must not edit, and a design must draw the same in both apps; they need a change in the token-maker repository first, then `npm run engine:sync`. **Open question for the owner:** should that change be made in token-maker (and its copy of Frame Maker's code updated with `npm run share:export` at the same time)?
+5. **More token shapes (octagon, triangle, shield) are not built yet.** The shapes live in Token Maker's engine, which Frame Maker copies and must not edit, and a design must draw the same in both apps; they need a change in Token Maker's engine (`src/token-maker/render/`) first, copied into Frame Maker's engine copy (§3). **Open question for the owner:** should that change be made in Token Maker's engine (and its copy of Frame Maker's code updated with `npm run fm:share-copy` at the same time)?
 
 **Answered before Phase 5:** "looks the same" is good enough for converted frames (they don't have to be exact copies). The limits in §4.7 stay as they are and the originals stay available beside the editable versions.
 
@@ -697,20 +718,20 @@ Autosave: the project's JSON is written to IndexedDB (`frame-studio:project`) 0.
 
 The owner's answer: Token Maker opens `.framemaker.json` project files, as a third frame kind beside drawn frames and picture frames.
 
-**How the code is shared: copied with a manifest.** `npm run share:export -- ../token-maker` copies `src/project/`, `src/render/` and `src/share/` (not the tests) into token-maker's `src/frameMaker/`, changing only the imports of the engine copy (`../engine/legacy/x` → `../../render/x`, the token-maker files it was copied from), and writes `src/frameMaker/SOURCE.json` with this repository's commit and each file's SHA-256. `npm run share:check -- ../token-maker` reports what differs. `scripts/share-bundle.test.ts` checks that every import of every copied file resolves inside the copy or to one of token-maker's `src/render/` files, and that no editor code (state, UI, React) comes along; the copy was also type-checked in a folder laid out like token-maker. Token Maker never edits these files; it changes Frame Maker and exports again, just as Frame Maker syncs the engine (§3).
+**How the code is shared: copied with a manifest.** Both apps are in this repository. `npm run fm:share-copy -- [new files]` (`scripts/frame-maker/share-copy.ts`) copies the files listed in `src/token-maker/frameMaker/SOURCE.json` (Frame Maker's `project/`, `render/` and `share/` files, not the tests), plus any new ones named, from `src/frame-maker/` into `src/token-maker/frameMaker/`, changing only the imports of the engine copy (`../engine/legacy/x` → `../../render/x`, Token Maker's own `src/token-maker/render/` files it was copied from), and records each file's SHA-256 in that `SOURCE.json` (its `repo` and `commit` fields are left from the Frame Studio days). `src/token-maker/frameMaker/frameMaker.test.ts` fails if a copy is edited by hand. Token Maker never edits these files; change Frame Maker and copy again, just as Frame Maker's engine copy is kept in step with Token Maker's (§3). *(While the apps were separate repositories this was `npm run share:export -- ../token-maker`, with `share:check` and a bundle test; those no longer exist.)*
 
-**What Token Maker calls** (`src/share/frameDesign.ts`):
+**What Token Maker calls** (`src/frame-maker/share/frameDesign.ts`):
 
 - `readFrameDesign(textOrObject)`: reads any version of the file (its text, or the object a Token Maker document keeps) with every check of §4.3 (nothing in it is run).
-- `drawFrameDesign(ctx, project, g)`: draws the design as a frame on Token Maker's band — the same `FrameGeometry` its `drawFrame` takes (origin at the token's centre, `R`, `outer`, `inner` in pixels) — on the token's shape, lit from the design's light, without clearing what is under it. `src/share/frameDesign.test.ts` checks that this is **the very same picture** Frame Maker draws for that band, on every shape, on a thin and a thick band, for three designs; the Phase 5 end-to-end test exports a project file from the editor, reads it and draws it this way, and compares it with the editor's own PNG export (mean difference 0.22/255; the browser and the test draw with different engines).
+- `drawFrameDesign(ctx, project, g)`: draws the design as a frame on Token Maker's band — the same `FrameGeometry` its `drawFrame` takes (origin at the token's centre, `R`, `outer`, `inner` in pixels) — on the token's shape, lit from the design's light, without clearing what is under it. `src/frame-maker/share/frameDesign.test.ts` checks that this is **the very same picture** Frame Maker draws for that band, on every shape, on a thin and a thick band, for three designs; the Phase 5 end-to-end test exports a project file from the editor, reads it and draws it this way, and compares it with the editor's own PNG export (mean difference 0.22/255; the browser and the test draw with different engines).
 - `previewOf(text)`: the preview picture saved in the file (§4.8), for Token Maker's tile.
 - `loadFrameDesignPictures(design)`: loads the photo textures a design uses (§4.11); Token Maker awaits it before drawing a design, so its picture never has a photo's stand-in colour.
-- Effects (Phase 6) are part of the shared renderer (`render/effects.ts`, `render/facets.ts`, `project/styles.ts`, `project/effectDefaults.ts` are in the bundle), so Token Maker draws them exactly as Frame Maker does. Token Maker's copy was exported again at 0.10.0 (Phases 6–10 and the themed borders) and again for format 10 (§4.11), so it reads every format this version writes; token-maker's `src/render/designFrames.test.ts` draws every themed border in both apps and checks they match. A file newer than the copy is refused with a plain message, so export again after a format change.
+- Effects (Phase 6) are part of the shared renderer (`render/effects.ts`, `render/facets.ts`, `project/styles.ts`, `project/effectDefaults.ts` are in the bundle), so Token Maker draws them exactly as Frame Maker does. Token Maker's copy was exported again at 0.10.0 (Phases 6–10 and the themed borders) and again for format 10 (§4.11), so it reads every format this version writes; `src/token-maker/render/designFrames.test.ts` draws every themed border in both apps and checks they match. A file newer than the copy is refused with a plain message, so export again after a format change.
 
-**The Token Maker side** (built; token-maker's `docs/DESIGN.md` §6.12):
+**The Token Maker side** (built; `docs/token-maker/DESIGN.md` §6.12):
 
-- `src/frameMaker/` in token-maker is the copy, with `SOURCE.json` and a test there that fails if a copy is edited (`src/frameMaker/frameMaker.test.ts`).
-- **Frame type → Frame Maker** (beside Drawn and Picture): **Open a Frame Maker design** reads a `.framemaker.json` file with `readFrameDesign`, keeps it in the browser (`token-maker-designs` in IndexedDB) and uses it as the frame; the designs opened before are tiles to pick again.
+- `src/token-maker/frameMaker/` is Token Maker's copy, with `SOURCE.json` and a test there that fails if a copy is edited (`src/token-maker/frameMaker/frameMaker.test.ts`).
+- **Frame type → Frame Maker** (beside Drawn and Picture): **Open a Frame Maker design** reads a `.framemaker.json` file with `readFrameDesign`, keeps it in the browser (`token-maker-designs` in IndexedDB) and uses it as the frame; the designs opened before are tiles to pick again. Inside the site, Frame Maker's **Send to Token Maker** (§6) puts a design there directly, with no file.
 - The design is kept **inside the token document** (`frame.kind: 'design'`, `frame.design: { id, name, project }`, token document version 9 with a migration), so Token Maker's renderer stays a pure function of the document and undo, autosave, batch mode and shared presets carry it; a shared preset also adds its design to the other browser's designs.
 - Token Maker draws it with `drawFrameDesign` on its cached frame layer, with the same geometry as a drawn frame, so the band follows its Thickness, Outer spacing and Inner spacing and the token's shape.
-- **Looks the same in both apps:** token-maker's `src/render/designFrames.test.ts` draws designs saved by Frame Maker through `renderToken` and through this repository's `renderProject` on the same band, on every shape and at other thicknesses, spacings and token sizes, and they are the same picture pixel for pixel. Its Playwright test opens two designs, thickens the band, reloads and exports, on desktop, tablet and phone.
+- **Looks the same in both apps:** `src/token-maker/render/designFrames.test.ts` draws designs saved by Frame Maker through `renderToken` and through this repository's `renderProject` on the same band, on every shape and at other thicknesses, spacings and token sizes, and they are the same picture pixel for pixel. Its Playwright test opens two designs, thickens the band, reloads and exports, on desktop, tablet and phone.
