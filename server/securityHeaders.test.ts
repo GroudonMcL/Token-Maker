@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PAGE_HEADERS, withPageHeaders } from './securityHeaders.ts';
+import { EMBED_HEADERS, isEmbedPage, PAGE_HEADERS, withPageHeaders } from './securityHeaders.ts';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -37,6 +37,28 @@ describe('security headers', () => {
         expect(scriptSrc, `${page}: add ${hash} to script-src in server/securityHeaders.ts and public/_headers`).toContain(hash);
       }
     }
+  });
+
+  it('only the embed address may be framed by other sites, and it keeps every other protection', () => {
+    expect(isEmbedPage('/token-maker/embed')).toBe(true);
+    expect(isEmbedPage('/token-maker/embed/')).toBe(true);
+    expect(isEmbedPage('/token-maker/')).toBe(false);
+    expect(isEmbedPage('/token-maker/embedded')).toBe(false);
+    expect(PAGE_HEADERS['Content-Security-Policy']).toMatch(/frame-ancestors 'self'$/);
+    expect(EMBED_HEADERS['Content-Security-Policy']).toMatch(/frame-ancestors 'self' https:$/);
+    expect(EMBED_HEADERS['X-Frame-Options']).toBeUndefined();
+    const rest = (h: Readonly<Record<string, string>>) =>
+      Object.entries(h).filter(([n]) => n !== 'X-Frame-Options' && n !== 'Content-Security-Policy');
+    expect(rest(EMBED_HEADERS)).toEqual(rest(PAGE_HEADERS));
+    expect(EMBED_HEADERS['Content-Security-Policy']!.replace(/frame-ancestors .*$/, '')).toBe(
+      PAGE_HEADERS['Content-Security-Policy']!.replace(/frame-ancestors .*$/, ''),
+    );
+  });
+
+  it('withPageHeaders gives the embed page its headers, and drops X-Frame-Options from the stored page', () => {
+    const res = withPageHeaders(new Response('<p>hi</p>', { headers: { 'X-Frame-Options': 'SAMEORIGIN' } }), true);
+    expect(res.headers.get('x-frame-options')).toBeNull();
+    expect(res.headers.get('content-security-policy')).toBe(EMBED_HEADERS['Content-Security-Policy']);
   });
 
   it('withPageHeaders keeps the response and adds the headers', async () => {

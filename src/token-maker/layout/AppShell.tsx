@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { useBatch } from '../batch/batch';
 import { listenForSentFrames } from '../editor/shellBridge';
+import { listenForHost } from '../embed/embedBridge';
 import { useGlobalImport } from '../editor/useGlobalImport';
 import { useShortcuts } from '../editor/useShortcuts';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -47,6 +48,7 @@ function boot() {
     watchLabelFonts();
     preloadSections();
     listenForSentFrames();
+    listenForHost();
   });
 }
 

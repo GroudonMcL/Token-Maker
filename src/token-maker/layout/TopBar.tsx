@@ -6,6 +6,7 @@ import { Toggle } from '../components';
 import { Link } from '../components/Link';
 import { AppSwitch } from '../../shell/AppSwitch';
 import { inSite } from '../../shell/apps';
+import { isEmbedded } from '../../shell/messages';
 import { PalettePicker } from '../../shell/PalettePicker';
 import { BrandMark } from './BrandMark';
 
@@ -33,7 +34,8 @@ export function TopBar({ compact }: { compact: boolean }) {
         }
       />
       <div className="topbar__spacer" />
-      <Toggle label="Batch" checked={batch} onChange={setBatch} />
+      {/* One token at a time goes to the site that embeds Token Maker. */}
+      {!isEmbedded() && <Toggle label="Batch" checked={batch} onChange={setBatch} />}
       <div className="topbar__group" role="group" aria-label="History">
         <button type="button" className="icon-btn" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo}>
           <Undo2 size={18} />

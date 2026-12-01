@@ -6,7 +6,7 @@
 // Settings: wrangler.jsonc. Pages ignores both files.
 
 import { defaultLimits, handleFetchImage, handlePageImages, type ApiDeps, type Limiter } from '../server/api.ts';
-import { withPageHeaders } from '../server/securityHeaders.ts';
+import { isEmbedPage, withPageHeaders } from '../server/securityHeaders.ts';
 
 interface Env {
   ASSETS: Fetcher;
@@ -45,8 +45,9 @@ export default {
     }
     // Token Maker's own pages (/token-maker/about…) get Token Maker's own page,
     // with the security headers public/_headers may not add to a Worker's answer.
+    // The embed address may be framed by other sites (server/securityHeaders.ts).
     if (pathname.startsWith('/token-maker/') && !pathname.includes('.')) {
-      return withPageHeaders(await env.ASSETS.fetch(new Request(new URL('/token-maker/', request.url), request)));
+      return withPageHeaders(await env.ASSETS.fetch(new Request(new URL('/token-maker/', request.url), request)), isEmbedPage(pathname));
     }
     return env.ASSETS.fetch(request);
   },

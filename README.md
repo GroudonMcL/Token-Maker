@@ -76,6 +76,10 @@ Click **Frame Maker** at the top left to switch apps. Token Maker stays open, so
 
 **Save** downloads the design as a `.framemaker.json` file you can open again later, and **Export** can also make PNG pictures, a sheet of every shape, or a token pack.
 
+## Inside Owlbear Rodeo
+
+Token Maker is also the token editor of the LegendKeeper to Owlbear Rodeo extension: it opens inside Owlbear with a LegendKeeper page's picture already in it, and **Add to Owlbear** puts the finished token on the map. That copy keeps its own saved looks and presets, separate from this site's.
+
 ## Bug reports and contact
 
 For bug reports, privacy questions or takedown requests, message [u/CrystalFrogMaps](https://www.reddit.com/user/CrystalFrogMaps/) on Reddit, or [open an issue](https://github.com/GroudonMcL/Token-Maker/issues) on this repository. Please say what you were doing, which browser and device you used, and include a screenshot if you can.

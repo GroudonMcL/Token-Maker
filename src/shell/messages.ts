@@ -14,8 +14,15 @@ export const FRAME_MESSAGE = 'tokenmaker:frame';
 export const FRAME_RECEIVED_MESSAGE = 'tokenmaker:frame-received';
 export const READY_MESSAGE = 'tokenmaker:token-maker-ready';
 
-/** True when an app is open inside the site's page (both apps), not on its own page. */
-export const inSite = (): boolean => typeof window !== 'undefined' && window.parent !== window;
+/** Token Maker's address for other sites to show it in a frame (src/token-maker/embed/embedBridge.ts). */
+export const EMBED_PATH = '/token-maker/embed';
+
+/** True when Token Maker is open at its embed address inside another site (the Owlbear Rodeo extension). */
+export const isEmbedded = (): boolean =>
+  typeof window !== 'undefined' && window.parent !== window && window.location.pathname.replace(/\/+$/, '') === EMBED_PATH;
+
+/** True when an app is open inside the site's page (both apps), not on its own page or embedded in another site. */
+export const inSite = (): boolean => typeof window !== 'undefined' && window.parent !== window && !isEmbedded();
 
 /** A message from the site's page to this app: same origin, and sent by the page itself (not another frame or window). */
 export const fromSitePage = (e: MessageEvent): boolean => e.origin === window.location.origin && inSite() && e.source === window.parent;

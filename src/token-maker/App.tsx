@@ -13,6 +13,8 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ de
 
 const routes: Record<string, { title: string; page: () => ReactNode }> = {
   '/': { title: 'Token Maker', page: () => <AppShell /> },
+  // The editor in another site's frame (embed/embedBridge.ts).
+  '/embed': { title: 'Token Maker', page: () => <AppShell /> },
   '/about': { title: 'About · Token Maker', page: () => <AboutPage /> },
   '/privacy': { title: 'Privacy · Token Maker', page: () => <PrivacyPage /> },
   '/kit': { title: 'UI kit · Token Maker', page: () => <KitPage /> },

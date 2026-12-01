@@ -62,6 +62,10 @@ Sending a frame: Frame Maker (`src/frame-maker/io/sendToTokenMaker.ts`) posts th
 
 Loading: the built-in frame gallery (more than 300 designs) is not part of either app's first load. Token Maker fetches it when the frame gallery opens, and Frame Maker when **New** or **Add frame** opens. The 32 photo textures are separate files in `public/textures/`, fetched when a design uses them. The AI cut-out's model (about 100 MB) downloads only when someone uses it.
 
+### Token Maker inside other sites
+
+`/token-maker/embed` is Token Maker for the Owlbear Rodeo extension to show in a frame: the only page other (https) sites may frame, with a small message bridge for a picture in and a PNG out. See [`token-maker/DESIGN.md`](token-maker/DESIGN.md) §6.13 before changing `src/token-maker/embed/`, the embed headers in `server/securityHeaders.ts`, or the routes in `worker/index.ts` and `functions/token-maker/`: the extension relies on the message names and fields staying as they are.
+
 ### The shared code copies
 
 Each app still has its own copy of some of the other's code, carried over unchanged:
